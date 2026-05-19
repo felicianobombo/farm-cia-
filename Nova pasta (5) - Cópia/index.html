@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Kimono Valentina | Sistema de Farmácia</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+scroll-behavior:smooth;
+}
+
+body{
+font-family:'Inter',sans-serif;
+background:#f8fafc;
+overflow-x:hidden;
+color:#0f172a;
+position: relative;
+font-size: 17px;
+}
+
+/* Bolinhas de detalhes decorativos na fachada do site */
+body::before, body::after {
+content: '';
+position: absolute;
+width: 14px;
+height: 14px;
+border-radius: 50%;
+background: rgba(0, 175, 145, 0.25);
+z-index: 1;
+}
+body::before { top: 15%; left: 5%; }
+body::after { top: 45%; right: 8%; }
+
+.dots-decor {
+position: absolute;
+width: 10px;
+height: 10px;
+border-radius: 50%;
+background: rgba(0, 175, 145, 0.3);
+}
+
+.container{
+width:90%;
+max-width:1260px;
+margin:auto;
+}
+
+a{
+text-decoration:none;
+}
+
+ul{
+list-style:none;
+}
+
+img{
+max-width:100%;
+display:block;
+}
+
+/* ================= LOADER ================= */
+
+.loader-wrapper{
+position:fixed;
+inset:0;
+background:#fff;
+display:flex;
+justify-content:center;
+align-items:center;
+z-index:99999;
+}
+
+.loader{
+width:55px;
+height:55px;
+border-radius:50%;
+border:5px solid #e6fcf3;
+border-top:5px solid #00af91;
+animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+100%{
+transform:rotate(360deg);
+}
+}
+
+/* ================= NAVBAR ================= */
+
+.navbar{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+background:#fff;
+z-index:999;
+box-shadow:0 2px 20px rgba(0,0,0,.06);
+}
+
+.navbar .container{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:18px 0;
+}
+
+.logo{
+display:flex;
+align-items:center;
+gap:12px;
+font-size:26px;
+font-weight:800;
+color:#00af91;
+}
+
+.logo-icon{
+width:48px;
+height:48px;
+background: linear-gradient(135deg, #0099b8, #00af91);
+border-radius:12px;
+display:flex;
+align-items:center;
+justify-content:center;
+color:#fff;
+font-size:22px;
+}
+
+.nav-menu{
+display:flex;
+gap:32px;
+}
+
+.nav-menu a{
+font-size:16px;
+font-weight:600;
+color:#334155;
+transition:.3s;
+}
+
+.nav-menu a:hover{
+color:#00af91;
+}
+
+.nav-buttons{
+display:flex;
+gap:15px;
+}
+
+.btn{
+padding:14px 28px;
+border-radius:12px;
+font-size:16px;
+font-weight:700;
+display:inline-flex;
+align-items:center;
+gap:8px;
+transition:.3s;
+cursor:pointer;
+border:none;
+}
+
+.btn-primary{
+background: linear-gradient(to right, #0099b8, #00af91);
+color:#fff;
+}
+
+.btn-primary:hover{
+transform:translateY(-2px);
+box-shadow: 0 6px 15px rgba(0, 175, 145, 0.2);
+}
+
+.btn-outline{
+border:2px solid #00af91;
+color:#00af91;
+background:none;
+}
+
+.btn-outline:hover{
+background:#00af91;
+color:#fff;
+}
+
+.menu-toggle{
+display:none;
+background:none;
+border:none;
+font-size:26px;
+cursor:pointer;
+}
+
+/* ================= HERO ================= */
+
+.hero{
+padding-top:170px;
+padding-bottom:110px;
+background:linear-gradient(to right, rgba(0,175,145,0.05), rgba(0,153,184,0.09));
+position: relative;
+}
+
+.hero .container{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:60px;
+align-items:center;
+}
+
+.badge{
+background:rgba(0,175,145,0.12);
+padding:10px 20px;
+border-radius:50px;
+font-size:15px;
+font-weight:700;
+display:inline-block;
+margin-bottom:22px;
+color:#007d61;
+}
+
+.hero h1{
+font-size:56px;
+line-height:1.15;
+margin-bottom:22px;
+color:#0f172a;
+}
+
+.gradient{
+background: linear-gradient(to right, #0099b8, #00af91);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+}
+
+.hero p{
+font-size:19px;
+line-height:1.75;
+margin-bottom:32px;
+color:#475569;
+}
+
+.hero-buttons{
+display:flex;
+gap:18px;
+margin-bottom:45px;
+}
+
+.hero-stats{
+display:flex;
+gap:45px;
+}
+
+.hero-stats h2{
+font-size:36px;
+color:#00af91;
+margin-bottom:4px;
+font-weight: 800;
+}
+
+.hero-stats p {
+font-size:15px;
+color:#64748b;
+}
+
+.hero-image{
+position:relative;
+}
+
+.hero-image img{
+border-radius:24px;
+box-shadow:0 20px 40px rgba(0,0,0,.1);
+animation:float 4s ease-in-out infinite;
+}
+
+@keyframes float{
+0%{ transform:translateY(0); }
+50%{ transform:translateY(-8px); }
+100%{ transform:translateY(0); }
+}
+
+.float-card{
+position:absolute;
+background:#fff;
+padding:14px 22px;
+border-radius:16px;
+box-shadow:0 10px 30px rgba(0,0,0,.08);
+display:flex;
+align-items:center;
+gap:10px;
+font-size:15px;
+font-weight:700;
+}
+
+.card1{ top:40px; left:-20px; }
+.card2{ bottom:40px; right:-10px; }
+
+/* ================= SECTIONS ================= */
+
+section{
+padding:110px 0;
+position: relative;
+}
+
+.section-header{
+text-align:center;
+margin-bottom:60px;
+}
+
+.section-header h2{
+font-size:40px;
+margin-top:15px;
+color:#0f172a;
+}
+
+.section-header p{
+margin-top:12px;
+font-size:18px;
+color:#64748b;
+}
+
+/* ================= CARROSSEL DE FOTOS RETANGULAR DE PONTA A PONTA ================= */
+.photo-banner-section {
+padding: 0;
+width: 100%;
+background: #0f172a;
+}
+
+.carousel-banner-wrapper {
+position: relative;
+width: 100%;
+height: 520px;
+overflow: hidden;
+}
+
+.banner-slide {
+position: absolute;
+inset: 0;
+opacity: 0;
+transition: opacity 1s ease-in-out;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.banner-slide.active {
+opacity: 1;
+z-index: 2;
+}
+
+.banner-slide img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+filter: brightness(0.35);
+}
+
+.banner-text-overlay {
+position: absolute;
+z-index: 3;
+text-align: center;
+color: #fff;
+padding: 0 20px;
+max-width: 850px;
+opacity: 0;
+transform: translateY(20px);
+transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+/* Quando o slide estiver ativo, o texto com o carrinho aparece com animação suave */
+.banner-slide.active .banner-text-overlay {
+opacity: 1;
+transform: translateY(0);
+}
+
+.banner-text-overlay i {
+font-size: 55px;
+color: #00af91;
+margin-bottom: 22px;
+text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+.banner-text-overlay h2 {
+font-size: 46px;
+font-weight: 800;
+margin-bottom: 18px;
+text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+}
+
+.banner-text-overlay p {
+font-size: 21px;
+font-weight: 500;
+color: #f1f5f9;
+text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+.carousel-indicators {
+position: absolute;
+bottom: 30px;
+left: 50%;
+transform: translateX(-50%);
+display: flex;
+gap: 14px;
+z-index: 4;
+}
+
+.indicator-dot {
+width: 13px;
+height: 13px;
+border-radius: 50%;
+background: rgba(255, 255, 255, 0.4);
+cursor: pointer;
+transition: 0.3s;
+}
+
+.indicator-dot.active {
+background: #00af91;
+transform: scale(1.2);
+}
+
+/* ================= FEATURES (TUDO QUE PRECISA) ================= */
+
+.features-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(340px,1fr));
+gap:30px;
+}
+
+.feature-card{
+background:#fff;
+padding:40px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,.04);
+transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+cursor: pointer;
+position: relative;
+}
+
+.feature-card:hover {
+transform: translateY(-6px);
+box-shadow: 0 15px 35px rgba(0, 175, 145, 0.12);
+}
+
+/* Efeito de ênfase activa ao clicar */
+.feature-card.emphasized-click {
+transform: translateY(-25px) scale(1.03) !important;
+box-shadow: 0 25px 45px rgba(0, 175, 145, 0.18) !important;
+}
+
+.feature-icon{
+width:65px;
+height:65px;
+border-radius:16px;
+background:rgba(0, 175, 145, 0.1);
+color:#00af91;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:26px;
+margin-bottom:22px;
+transition: 0.3s;
+}
+
+.feature-card:hover .feature-icon {
+background: #00af91;
+color: #fff;
+}
+
+.feature-card h3{
+font-size:22px;
+margin-bottom:14px;
+color: #0f172a;
+}
+
+.feature-card p{
+font-size:16px;
+line-height:1.65;
+margin-bottom:20px;
+color: #475569;
+}
+
+.feature-card li{
+font-size:15px;
+margin-bottom:12px;
+display:flex;
+align-items:center;
+gap:10px;
+color: #475569;
+}
+
+.feature-card li i {
+color: #00af91;
+}
+
+/* ================= SECTION: POR QUE ESCOLHER ================= */
+
+.naqsell-title {
+color: #0f172a;
+font-size: 40px;
+font-weight: 800;
+text-align: center;
+margin-bottom: 55px;
+}
+
+.why-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+gap: 30px;
+}
+
+.why-card {
+background: #fff;
+border-radius: 20px;
+padding: 45px 35px;
+text-align: center;
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+position: relative;
+overflow: hidden;
+}
+
+.why-card::after {
+content: '';
+position: absolute;
+bottom: 0;
+left: 50%;
+width: 0;
+height: 4px;
+background: #00af91;
+transition: all 0.3s ease;
+transform: translateX(-50%);
+}
+
+.why-card:hover {
+transform: translateY(-8px);
+box-shadow: 0 18px 35px rgba(0, 175, 145, 0.08);
+}
+
+.why-card:hover::after {
+width: 100%;
+}
+
+.why-icon-box {
+width: 65px;
+height: 65px;
+margin: 0 auto 22px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 30px;
+color: #00af91;
+background: rgba(0, 175, 145, 0.06);
+border-radius: 50%;
+transition: 0.3s;
+}
+
+.why-card:hover .why-icon-box {
+background: #00af91;
+color: #fff;
+}
+
+.why-card h3 {
+font-size: 20px;
+color: #0f172a;
+margin-bottom: 14px;
+font-weight: 700;
+}
+
+.why-card p {
+font-size: 16px;
+color: #475569;
+line-height: 1.55;
+}
+
+/* ================= DEMO ================= */
+
+.demo{
+background:#f1f5f9;
+}
+
+.demo .container{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:60px;
+align-items:center;
+}
+
+.demo-box{
+display:flex;
+gap:18px;
+margin-bottom:24px;
+}
+
+.demo-box i{
+font-size:26px;
+color:#00af91;
+}
+
+.demo-box h3 {
+font-size: 20px;
+margin-bottom: 6px;
+}
+
+.demo-box p {
+font-size: 16px;
+color: #475569;
+}
+
+/* ================= TESTIMONIALS ================= */
+
+.testimonials-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(340px,1fr));
+gap:30px;
+}
+
+.testimonial{
+background:#fff;
+padding:35px;
+border-radius: 20px;
+box-shadow:0 10px 30px rgba(0,0,0,.04);
+}
+
+.stars{
+color:#facc15;
+margin-bottom:18px;
+font-size: 16px;
+}
+
+.testimonial p{
+font-size: 16px;
+line-height:1.65;
+margin-bottom:22px;
+color: #475569;
+}
+
+.user{
+display:flex;
+align-items:center;
+gap:14px;
+}
+
+.user img{
+width:55px;
+height:55px;
+border-radius:50%;
+object-fit:cover;
+}
+
+.user h4 {
+font-size: 16px;
+}
+
+.user p {
+font-size: 14px;
+margin-bottom: 0;
+}
+
+/* ================= SECTION: CONTACTO ================= */
+
+.contact-layout {
+display: grid;
+grid-template-columns: 1fr 1.2fr;
+gap: 50px;
+align-items: start;
+}
+
+.contact-info-card {
+background: #fff;
+border-radius: 20px;
+padding: 45px;
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+}
+
+.contact-info-card h2 {
+color: #00af91;
+font-size: 28px;
+font-weight: 800;
+margin-bottom: 35px;
+}
+
+.contact-method {
+display: flex;
+gap: 18px;
+margin-bottom: 28px;
+align-items: flex-start;
+}
+
+.contact-icon {
+font-size: 22px;
+color: #00af91;
+margin-top: 2px;
+width: 26px;
+text-align: center;
+}
+
+.contact-text h3 {
+font-size: 18px;
+color: #0f172a;
+font-weight: 700;
+margin-bottom: 6px;
+}
+
+.contact-text p {
+font-size: 16px;
+color: #475569;
+line-height: 1.55;
+}
+
+.social-links {
+display: flex;
+gap: 12px;
+margin-top: 35px;
+}
+
+.social-icon {
+width: 44px;
+height: 44px;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 18px;
+transition: 0.3s;
+}
+
+.social-icon.whatsapp { background: rgba(0,175,145,0.1); color: #00af91; }
+.social-icon.facebook { background: #e0f2fe; color: #2563eb; }
+.social-icon.instagram { background: #fce7f3; color: #db2777; }
+.social-icon.linkedin { background: #e0f2fe; color: #0284c7; }
+
+.social-icon:hover {
+transform: translateY(-3px);
+box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+}
+
+.contact-form-card {
+background: #fff;
+border-radius: 20px;
+padding: 45px;
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+}
+
+.form-group {
+margin-bottom: 20px;
+}
+
+.form-control {
+width: 100%;
+padding: 16px 20px;
+border: 1px solid #e2e8f0;
+border-radius: 12px;
+font-family: inherit;
+font-size: 16px;
+color: #0f172a;
+outline: none;
+transition: 0.3s;
+}
+
+.form-control:focus {
+border-color: #00af91;
+box-shadow: 0 0 0 3px rgba(0, 175, 145, 0.12);
+}
+
+textarea.form-control {
+resize: none;
+height: 130px;
+}
+
+.btn-submit {
+width: 100%;
+padding: 16px;
+background: linear-gradient(to right, #0099b8, #00af91);
+color: #fff;
+border-radius: 12px;
+font-weight: 700;
+font-size: 17px;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 10px;
+box-shadow: 0 8px 20px rgba(0, 175, 145, 0.18);
+}
+
+.btn-submit:hover {
+transform: translateY(-2px);
+}
+
+/* ================= CTA ================= */
+
+.cta{
+background: linear-gradient(to right, #0099b8, #00af91);
+text-align:center;
+color:#fff;
+padding: 80px 0;
+}
+
+.cta h2{
+font-size:44px;
+margin-bottom:18px;
+}
+
+.cta p{
+font-size:20px;
+margin-bottom:30px;
+}
+
+.btn-white{
+background:#fff;
+color:#00af91;
+}
+
+.btn-white:hover{
+transform:translateY(-3px);
+}
+
+/* ================= FOOTER ================= */
+
+.footer{
+background:#0f172a;
+color:#fff;
+padding:80px 0 30px;
+font-size: 16px;
+}
+
+/* Grid ajustado de 4 colunas com repetição exata e flexível */
+.footer-grid{
+display:grid;
+grid-template-columns: repeat(4, 1fr);
+gap:30px;
+margin-bottom:35px;
+}
+
+.footer h3{
+font-size: 20px;
+margin-bottom:18px;
+}
+
+.footer li{
+margin-bottom:12px;
+}
+
+.footer a{
+color:#cbd5e1;
+}
+
+/* Correção e alinhamento do formulário da Newsletter para caber perfeitamente na página */
+.footer-newsletter-form {
+display: flex;
+flex-direction: column;
+gap: 12px;
+margin-top: 15px;
+width: 100%;
+}
+
+.footer-newsletter-input {
+width: 100%;
+padding: 12px 16px;
+border-radius: 10px;
+border: 1px solid rgba(255, 255, 255, 0.1);
+background: rgba(255, 255, 255, 0.05);
+color: #fff;
+font-family: inherit;
+font-size: 15px;
+outline: none;
+transition: 0.3s;
+}
+
+.footer-newsletter-input:focus {
+border-color: #00af91;
+background: rgba(255, 255, 255, 0.08);
+}
+
+.footer-newsletter-btn {
+width: 100%;
+padding: 12px 20px;
+background: linear-gradient(135deg, #0099b8, #00af91);
+color: #fff;
+border: none;
+border-radius: 10px;
+font-weight: 700;
+font-size: 15px;
+cursor: pointer;
+transition: 0.3s;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+}
+
+.footer-newsletter-btn:hover {
+transform: translateY(-2px);
+box-shadow: 0 4px 12px rgba(0, 175, 145, 0.3);
+}
+
+.footer-bottom{
+border-top:1px solid rgba(255,255,255,.05);
+padding-top:25px;
+text-align:center;
+color: #94a3b8;
+font-size: 15px;
+}
+
+/* ================= BACK TOP ================= */
+
+.back-top{
+position:fixed;
+bottom:25px;
+right:25px;
+width:52px;
+height:52px;
+background:#00af91;
+color:#fff;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:20px;
+z-index:999;
+}
+
+/* ================= RESPONSIVO ================= */
+
+@media(max-width:992px){
+
+.hero .container,
+.demo .container,
+.contact-layout {
+grid-template-columns:1fr;
+gap: 50px;
+}
+
+.hero h1{
+font-size:44px;
+}
+
+.nav-menu,
+.nav-buttons{
+display:none;
+}
+
+.menu-toggle{
+display:block;
+}
+
+.hero-stats{
+flex-direction:column;
+gap: 25px;
+}
+
+.contact-info-card, .contact-form-card {
+padding: 35px;
+}
+
+/* Ajuste responsivo do grid para tablets e mobile */
+.footer-grid{
+grid-template-columns: repeat(2, 1fr);
+gap: 40px;
+}
+
+.carousel-banner-wrapper {
+height: 400px;
+}
+
+.banner-text-overlay h2 {
+font-size: 32px;
+}
+
+.banner-text-overlay p {
+font-size: 16px;
+}
+
+}
+
+@media(max-width:576px){
+.footer-grid{
+grid-template-columns: 1fr;
+gap: 35px;
+}
+}
+
+@media(max-width:768px){
+
+.section-header h2,
+.naqsell-title{
+font-size:32px;
+}
+
+.hero h1{
+font-size:36px;
+}
+
+.cta h2{
+font-size:32px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="dots-decor" style="top: 25%; left: 85%;"></div>
+<div class="dots-decor" style="top: 60%; left: 12%;"></div>
+<div class="dots-decor" style="top: 80%; left: 75%;"></div>
+
+<div class="loader-wrapper">
+<div class="loader"></div>
+</div>
+
+<nav class="navbar">
+
+<div class="container">
+
+<a href="#" class="logo">
+
+<div class="logo-icon">
+<i class="fas fa-clinic-medical"></i>
+</div>
+
+Kimono Valentina
+
+</a>
+
+<ul class="nav-menu">
+<li><a href="#">Início</a></li>
+<li><a href="#">Funcionalidades</a></li>
+<li><a href="#">Benefícios</a></li>
+<li><a href="#contacto">Contacto</a></li>
+</ul>
+
+<div class="nav-buttons">
+<a href="#" class="btn btn-outline">
+Experimentar
+</a>
+
+<a href="Paginas/sistema.html" class="btn btn-primary" target="-blank">
+Login
+</a>
+</div>
+
+<button class="menu-toggle">
+<i class="fas fa-bars"></i>
+</button>
+
+</div>
+
+</nav>
+
+<section class="hero">
+
+<div class="container">
+
+<div data-aos="fade-right">
+
+<span class="badge">
+✨ Sistema Profissional para Farmácias
+</span>
+
+<h1>
+O Sistema Completo para
+<span class="gradient">
+Gestão de Farmácias
+</span>
+</h1>
+
+<p>
+Controle vendas, estoque, clientes,
+funcionários, relatórios e faturação
+num único sistema moderno.
+</p>
+
+<div class="hero-buttons">
+
+<a href="#" class="btn btn-primary">
+<i class="fas fa-rocket"></i>
+Começar Agora
+</a>
+
+<a href="#" class="btn btn-outline">
+<i class="fas fa-play"></i>
+Ver Sistema
+</a>
+
+</div>
+
+<div class="hero-stats">
+
+<div>
+<h2 class="counter" data-target="500" data-suffix="+">0+</h2>
+<p>Farmácias</p>
+</div>
+
+<div>
+<h2 class="counter-time" data-target-hours="24">0/7</h2>
+<p>Suporte</p>
+</div>
+
+<div>
+<h2 class="counter" data-target="99" data-suffix="%">0%</h2>
+<p>Segurança</p>
+</div>
+
+</div>
+
+</div>
+
+<div class="hero-image" data-aos="fade-left">
+
+<img src="Paginas/imagens/Captura de ecrã 2026-05-14 175747.png">
+
+<div class="float-card card1">
+<i class="fas fa-chart-line"></i>
++47% Eficiência
+</div>
+
+<div class="float-card card2">
+<i class="fas fa-shield-alt"></i>
+Sistema Seguro
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<section style="background: #fafafa;">
+<div class="container">
+<h2 class="naqsell-title" data-aos="zoom-in">Por que escolher o Naqsell?</h2>
+
+<div class="why-grid">
+<div class="why-card" data-aos="fade-right" data-aos-delay="100">
+<div class="why-icon-box">
+<i class="far fa-check-circle"></i>
+</div>
+<h3>Fácil de usar</h3>
+<p>Interface intuitiva que não precisa de treinamento extenso</p>
+</div>
+
+<div class="why-card" data-aos="fade-up" data-aos-delay="200">
+<div class="why-icon-box">
+<i class="fas fa-shield-alt"></i>
+</div>
+<h3>Seguro</h3>
+<p>Dados protegidos com criptografia e backups automáticos</p>
+</div>
+
+<div class="why-card" data-aos="fade-left" data-aos-delay="300">
+<div class="why-icon-box">
+<i class="fas fa-headset"></i>
+</div>
+<h3>Suporte 24/7</h3>
+<p>Equipe sempre pronta para ajudar quando precisar</p>
+</div>
+
+<div class="why-card" data-aos="fade-right" data-aos-delay="400">
+<div class="why-icon-box">
+<i class="fas fa-wifi"></i>
+</div>
+<h3>Trabalha Online</h3>
+<p>O sistema funciona mesmo online, mas precisa sempre de saldo</p>
+</div>
+
+<div class="why-card" data-aos="fade-up" data-aos-delay="500">
+<div class="why-icon-box">
+<i class="far fa-file-alt"></i>
+</div>
+<h3>Fiscal</h3>
+<p>Totalmente adequado às exigências da AGT</p>
+</div>
+
+<div class="why-card" data-aos="fade-left" data-aos-delay="600">
+<div class="why-icon-box">
+<i class="fas fa-chart-bar"></i>
+</div>
+<h3>Relatórios</h3>
+<p>Gráficos e relatórios para tomada de decisão</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="photo-banner-section">
+    <div class="carousel-banner-wrapper">
+        
+        <div class="banner-slide active">
+            <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=1920&auto=format&fit=crop" alt="Foto 1">
+            <div class="banner-text-overlay">
+                <i class="fas fa-shopping-cart"></i>
+                <h2>Agilidade no Atendimento</h2>
+                <p>Faça vendas rápidas e gerencie o carrinho de compras do cliente sem complicações.</p>
+            </div>
+        </div>
+
+        <div class="banner-slide">
+            <img src="https://images.unsplash.com/photo-1586015555751-63bb77f4322a?q=80&w=1920&auto=format&fit=crop" alt="Foto 2">
+            <div class="banner-text-overlay">
+                <i class="fas fa-cart-plus"></i>
+                <h2>Controle Total de Produtos</h2>
+                <p>Adicione medicamentos ao estoque e veja a atualização em tempo real no ponto de venda.</p>
+            </div>
+        </div>
+
+        <div class="banner-slide">
+            <img src="https://images.unsplash.com/photo-1628771065518-0d82f1938462?q=80&w=1920&auto=format&fit=crop" alt="Foto 3">
+            <div class="banner-text-overlay">
+                <i class="fas fa-cash-register"></i>
+                <h2>Faturação Avançada</h2>
+                <p>Emita documentos fiscais certificados de forma integrada e segura no caixa.</p>
+            </div>
+        </div>
+
+        <div class="carousel-indicators">
+            <div class="indicator-dot active" onclick="changeSlide(0)"></div>
+            <div class="indicator-dot" onclick="changeSlide(1)"></div>
+            <div class="indicator-dot" onclick="changeSlide(2)"></div>
+        </div>
+
+    </div>
+</section>
+
+<section>
+
+<div class="container">
+
+<div class="section-header">
+
+<span class="badge">
+Funcionalidades
+</span>
+
+<h2>
+Tudo que sua farmácia precisa
+</h2>
+
+<p>
+Um sistema completo, intuitivo e poderoso para gerenciar todos os aspectos do seu negócio.
+</p>
+</div>
+
+<div class="features-grid">
+
+<div class="feature-card" data-aos="fade-up">
+
+<div class="feature-icon">
+<i class="fas fa-cash-register"></i>
+</div>
+
+<h3>Gestão de Vendas</h3>
+
+<p>
+Controle completo das vendas, faturas e caixa.
+</p>
+
+<ul>
+<li><i class="fas fa-check"></i> Vendas rápidas</li>
+<li><i class="fas fa-check"></i> Faturação</li>
+<li><i class="fas fa-check"></i> Caixa diário</li>
+</ul>
+
+</div>
+
+<div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+
+<div class="feature-icon">
+<i class="fas fa-boxes"></i>
+</div>
+
+<h3>Controle de Estoque</h3>
+
+<p>
+Gerencie medicamentos e estoque de forma automatizada.
+</p>
+
+<ul>
+<li><i class="fas fa-check"></i> Inventário</li>
+<li><i class="fas fa-check"></i> Validades</li>
+<li><i class="fas fa-check"></i> Alertas</li>
+</ul>
+
+</div>
+
+<div class="feature-card" data-aos="fade-up" data-aos-delay="200">
+
+<div class="feature-icon">
+<i class="fas fa-users"></i>
+</div>
+
+<h3>Clientes</h3>
+
+<p>
+Histórico completo dos clientes e controle financeiro.
+</p>
+
+<ul>
+<li><i class="fas fa-check"></i> Compras</li>
+<li><i class="fas fa-check"></i> Crédito</li>
+<li><i class="fas fa-check"></i> Fidelização</li>
+</ul>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<section class="demo">
+
+<div class="container">
+
+<div data-aos="fade-right">
+
+<span class="badge">
+Demonstração
+</span>
+
+<h2 style="font-size:40px;margin:15px 0; color:#0f172a;">
+Sistema moderno e rápido
+</h2>
+
+<div class="demo-box">
+
+<i class="fas fa-bolt"></i>
+
+<div>
+<h3>Rápido</h3>
+<p>Interface profissional e eficiente.</p>
+</div>
+
+</div>
+
+<div class="demo-box">
+
+<i class="fas fa-mobile-alt"></i>
+
+<div>
+<h3>Responsivo</h3>
+<p>Funciona em qualquer dispositivo.</p>
+</div>
+
+</div>
+
+<div class="demo-box">
+
+<i class="fas fa-sync-alt"></i>
+
+<div>
+<h3>Offline</h3>
+<p>Continue trabalhando sem internet.</p>
+</div>
+
+</div>
+
+</div>
+
+<div data-aos="fade-left">
+
+<img src="Paginas/imagens/imag.1.png" style="border-radius:24px;box-shadow:0 15px 30px rgba(0,0,0,.1);">
+
+</div>
+
+</div>
+
+</section>
+
+<section>
+
+<div class="container">
+
+<div class="section-header">
+
+<span class="badge">
+Depoimentos
+</span>
+
+<h2>
+O que dizem nossos clientes
+</h2>
+
+</div>
+
+<div class="testimonials-grid">
+
+<div class="testimonial">
+
+<div class="stars">
+★★★★★
+</div>
+
+<p>
+Excelente sistema para farmácia. Muito rápido e moderno.
+</p>
+
+<div class="user">
+
+<img src="Paginas/imagens/Macussolo.jpg">
+
+<div>
+<h4>João Silva</h4>
+<p>Farmácia Central</p>
+</div>
+
+</div>
+
+</div>
+
+<div class="testimonial">
+
+<div class="stars">
+★★★★★
+</div>
+
+<p>
+Sistema incrível e muito profissional.
+</p>
+
+<div class="user">
+
+<img src="https://randomuser.me/api/portraits/women/45.jpg">
+
+<div>
+<h4>Maria Santos</h4>
+<p>Farmácia Vida</p>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<section id="contacto" style="background: #fafafa;">
+<div class="container">
+    
+    <div class="section-header" data-aos="zoom-in">
+        <span class="badge">Contacto</span>
+        <h2>Fale Connosco</h2>
+        <p>Preencha os seus dados ou utilize um dos nossos canais de atendimento direto.</p>
+    </div>
+
+    <div class="contact-layout">
+        <div class="contact-info-card" data-aos="fade-right" data-aos-delay="100">
+            <h2>Informações de Contacto</h2>
+
+            <div class="contact-method">
+                <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+                <div class="contact-text">
+                    <h3>Endereço</h3>
+                    <p>Luanda, Angola</p>
+                </div>
+            </div>
+
+            <div class="contact-method">
+                <div class="contact-icon"><i class="fas fa-phone-alt"></i></div>
+                <div class="contact-text">
+                    <h3>Telefone</h3>
+                    <p>(+244) 927 336 141</p>
+                </div>
+            </div>
+
+            <div class="contact-method">
+                <div class="contact-icon"><i class="far fa-envelope"></i></div>
+                <div class="contact-text">
+                    <h3>Email</h3>
+                    <p>geral@naqsell.com</p>
+                </div>
+            </div>
+
+            <div class="contact-method">
+                <div class="contact-icon"><i class="far fa-clock"></i></div>
+                <div class="contact-text">
+                    <h3>Horário</h3>
+                    <p>Segunda a Sexta: 8h - 18h<br>Sábado: 9h - 13h</p>
+                </div>
+            </div>
+
+            <div class="social-links">
+                <a href="#" class="social-icon facebook"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="social-icon instagram"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="social-icon whatsapp"><i class="fab fa-whatsapp"></i></a>
+                <a href="#" class="social-icon linkedin"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+        </div>
+
+        <div class="contact-form-card" data-aos="fade-left" data-aos-delay="200">
+            <form action="#" method="POST">
+                <div class="form-group">
+                    <input type="text" class="form-control" placeholder="Seu nome" required>
+                </div>
+                <div class="form-group">
+                    <input type="email" class="form-control" placeholder="Seu email" required>
+                </div>
+                <div class="form-group">
+                    <input type="tel" class="form-control" placeholder="Telefone">
+                </div>
+                <div class="form-group">
+                    <input type="text" class="form-control" placeholder="Nome da farmácia">
+                </div>
+                <div class="form-group">
+                    <textarea class="form-control" placeholder="Sua mensagem" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-submit">
+                    <i class="far fa-paper-plane"></i> Enviar Mensagem
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+</section>
+
+<section class="cta">
+
+<div class="container">
+
+<h2>
+Modernize sua farmácia hoje
+</h2>
+
+<p>
+Experimente gratuitamente.
+</p>
+
+<a href="#" class="btn btn-white">
+Começar Agora
+</a>
+
+</div>
+
+</section>
+
+<footer class="footer">
+
+<div class="container">
+
+<div class="footer-grid">
+
+<div>
+<h3>Kimono Valentina</h3>
+<p>
+Software completo para gestão de farmácias em Angola. Soluções modernas para negócios eficientes.
+</p>
+</div>
+
+<div>
+<h3>Links</h3>
+<ul>
+<li><a href="#">Início</a></li>
+<li><a href="#">Sistema</a></li>
+</ul>
+</div>
+
+<div>
+<h3>Serviços</h3>
+<ul>
+<li><a href="#">Gestão</a></li>
+<li><a href="#">Faturação</a></li>
+<li><a href="#">Estoque</a></li>
+</ul>
+</div>
+
+<div>
+<h3>Newsletter</h3>
+<p>Receba atualizações e novidades direto no seu e-mail.</p>
+<form class="footer-newsletter-form" action="#" method="POST">
+<input type="email" class="footer-newsletter-input" placeholder="Seu e-mail profissional" required>
+<button type="submit" class="footer-newsletter-btn">Subscrever</button>
+</form>
+</div>
+
+</div>
+
+<div class="footer-bottom">
+<p>
+© 2026 Kimono Valentina - Todos os direitos reservados.
+</p>
+</div>
+
+</div>
+
+</footer>
+
+<a href="#" class="back-top">
+<i class="fas fa-arrow-up"></i>
+</a>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+<script>
+
+window.addEventListener("load",()=>{
+document.querySelector(".loader-wrapper").style.display="none";
+// Inicia a animação dos contadores logo após o loader sumir
+animateCounters();
+});
+
+AOS.init({
+duration:1000,
+once:true
+});
+
+document.querySelectorAll('.feature-card').forEach(card => {
+    card.addEventListener('click', function(e) {
+        document.querySelectorAll('.feature-card').forEach(c => {
+            if(c !== this) c.classList.remove('emphasized-click');
+        });
+        this.classList.toggle('emphasized-click');
+        e.stopPropagation();
+    });
+});
+
+document.addEventListener('click', function() {
+    document.querySelectorAll('.feature-card').forEach(c => {
+        c.classList.remove('emphasized-click');
+    });
+});
+
+// Lógica de Troca Automática de Fotos do Carrossel
+let currentSlideIndex = 0;
+const bannerSlides = document.querySelectorAll('.banner-slide');
+const indicatorDots = document.querySelectorAll('.indicator-dot');
+
+function showSlide(index) {
+    bannerSlides.forEach(slide => slide.classList.remove('active'));
+    indicatorDots.forEach(dot => dot.classList.remove('active'));
+    
+    bannerSlides[index].classList.add('active');
+    indicatorDots[index].classList.add('active');
+    currentSlideIndex = index;
+}
+
+function nextSlide() {
+    let nextIndex = currentSlideIndex + 1;
+    if (nextIndex >= bannerSlides.length) {
+        nextIndex = 0;
+    }
+    showSlide(nextIndex);
+}
+
+function changeSlide(index) {
+    showSlide(index);
+    clearInterval(slideInterval);
+    slideInterval = setInterval(nextSlide, 5000); // Reinicia o tempo ao clicar na bolinha
+}
+
+// Inicia a troca automática a cada 5 segundos
+let slideInterval = setInterval(nextSlide, 5000);
+
+
+// FUNÇÃO QUE FAZ OS NÚMEROS CRERECEREM DE 0 ATÉ O ALVO EXATO
+function animateCounters() {
+    // 1. Tratamento para os contadores normais (500+ e 99%)
+    const counters = document.querySelectorAll('.counter');
+    const speed = 60; // Velocidade da animação (quanto menor, mais rápido)
+
+    counters.forEach(counter => {
+        const target = +counter.getAttribute('data-target');
+        const suffix = counter.getAttribute('data-suffix') || '';
+        
+        const updateCount = () => {
+            const current = +counter.innerText.replace(/[^0-9]/g, '');
+            const increment = Math.ceil(target / speed);
+
+            if (current < target) {
+                counter.innerText = (current + increment > target ? target : current + increment) + suffix;
+                setTimeout(updateCount, 25);
+            } else {
+                counter.innerText = target + suffix;
+            }
+        };
+        updateCount();
+    });
+
+    // 2. Tratamento específico e isolado para o "24/7" do Suporte
+    const timeCounter = document.querySelector('.counter-time');
+    if(timeCounter) {
+        const targetHours = +timeCounter.getAttribute('data-target-hours');
+        
+        const updateTimeCount = () => {
+            const currentHours = +timeCounter.innerText.split('/')[0];
+            
+            if (currentHours < targetHours) {
+                timeCounter.innerText = (currentHours + 1) + '/7';
+                setTimeout(updateTimeCount, 40);
+            } else {
+                timeCounter.innerText = targetHours + '/7';
+            }
+        };
+        updateTimeCount();
+    }
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">Kimono Valentina - Ecossistema Farmacêutico SaaS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #00af91;
+            --accent: #0099b8;
+            --bg-gradient: linear-gradient(135deg, #ffffff 0%, #f0fdfa 50%, #f1f5f9 100%);
+            --white: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6; 
+            --vfm-color: #6366f1;
+            --shadow: 0 10px 40px rgba(0, 175, 145, 0.06);
+            --radius: 20px;
+            --sidebar-width: 270px;
+            --sidebar-collapsed: 85px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        body { 
+            background: var(--bg-gradient); 
+            background-attachment: fixed;
+            color: var(--text-main); 
+            display: flex; 
+            min-height: 100vh; 
+            overflow-x: hidden; 
+        }
+
+        /* --- NOTIFICAÇÕES TOAST --- */
+        .toast-notification { position: fixed; top: 20px; right: 20px; background: white; padding: 15px 25px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-left: 5px solid var(--primary); display: flex; align-items: center; gap: 12px; z-index: 4000; transform: translateX(120%); transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); font-weight: 600; }
+        .toast-notification.active { transform: translateX(0); }
+        .toast-notification.error { border-left-color: var(--danger); }
+        .toast-notification.info { border-left-color: var(--info); }
+
+        /* --- TELA DE LOGIN UNIFICADA --- */
+        #login-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-gradient); z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow-y: auto; padding: 20px; }
+        .login-card { background: white; padding: 35px; border-radius: var(--radius); box-shadow: var(--shadow); width: 460px; text-align: center; border: 1px solid rgba(0, 175, 145, 0.1); position: relative; }
+        .login-card h2 { font-weight: 800; color: var(--primary); margin-top: 10px; margin-bottom: 5px; letter-spacing: -0.5px; }
+
+        .login-footer-links { margin-top: 25px; display: flex; flex-direction: column; gap: 8px; font-size: 0.8rem; }
+        .login-footer-links a { color: var(--text-muted); text-decoration: none; font-weight: 600; transition: 0.2s; }
+        .login-footer-links a:hover { color: var(--primary); }
+
+        /* --- INTERFACE DE ABAS PARA SUPER ADMIN VFM --- */
+        .vfm-tabs-header { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
+        .vfm-tab-btn { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px 20px; border-radius: 10px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: 0.2s; }
+        .vfm-tab-btn.active { background: var(--vfm-color); color: white; border-color: var(--vfm-color); }
+        .vfm-tab-content { display: none; }
+        .vfm-tab-content.active { display: block; }
+
+        /* --- SIDEBAR DAS FARMÁCIAS --- */
+        .sidebar { 
+            width: var(--sidebar-width); 
+            background: rgba(255, 255, 255, 0.9); 
+            padding: 20px; 
+            border-right: 1px solid rgba(0, 175, 145, 0.1); 
+            position: fixed; height: 100vh; z-index: 100; 
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: none; flex-direction: column; 
+            backdrop-filter: blur(20px);
+        }
+        .sidebar.collapsed { width: var(--sidebar-collapsed); }
+        .sidebar.collapsed #side-school-name, .sidebar.collapsed .nav-link span, .sidebar.collapsed #display-badge-plano { display: none; }
+
+        .logo-area { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 25px; width: 100%; padding-left: 5px; cursor: pointer; }
+        .logo-box { width: 55px; height: 55px; border-radius: var(--radius); background: linear-gradient(135deg, var(--accent), var(--primary)); display: flex; align-items: center; justify-content: center; color: var(--white); overflow: hidden; box-shadow: 0 8px 20px rgba(0, 175, 145, 0.2); }
+        #side-logo-img { width: 100%; height: 100%; object-fit: contain; }
+        #side-school-name { font-weight: 800; color: var(--primary); font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+
+        .nav-link { display: flex; align-items: center; gap: 15px; padding: 13px 18px; border-radius: 15px; color: var(--text-muted); cursor: pointer; transition: 0.3s; font-weight: 600; margin-bottom: 6px; white-space: nowrap; }
+        .nav-link:hover { transform: translateX(5px); color: var(--primary); background: rgba(0, 175, 145, 0.05); }
+        .nav-link.active { background: linear-gradient(135deg, var(--accent), var(--primary)); color: var(--white); box-shadow: 0 10px 20px rgba(0, 175, 145, 0.15); }
+
+        /* --- CONTEÚDO PRINCIPAL --- */
+        .main-content { margin-left: var(--sidebar-width); flex: 1; padding: 30px; transition: 0.4s; display: none; }
+        .main-content.expanded { margin-left: var(--sidebar-collapsed); }
+
+        .page { display: none; animation: slideUp 0.4s ease; }
+        .page.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* KPIS */
+        .kpi-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 25px; }
+        .kpi-card { background: var(--white); padding: 22px; border-radius: var(--radius); box-shadow: var(--shadow); display: flex; align-items: center; gap: 15px; border: 1px solid rgba(0, 175, 145, 0.04); }
+        .kpi-icon { width: 55px; height: 55px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; color: var(--primary); background: #f0fdfa; }
+        .kpi-card h2 { font-size: 1.4rem; font-weight: 700; color: var(--text-main); }
+        .kpi-card p { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; }
+
+        .chart-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 25px; margin-bottom: 25px; height: 320px; }
+        .chart-card { background: white; padding: 20px; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid rgba(0, 175, 145, 0.04); display: flex; flex-direction: column; }
+        .chart-card h4 { font-weight: 700; margin-bottom: 15px; color: var(--text-main); font-size: 0.95rem; }
+        .chart-container-wrapper { flex: 1; position: relative; width: 100%; height: 100%; min-height: 0; }
+
+        .card { background: rgba(255, 255, 255, 0.9); padding: 30px; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 25px; border: 1px solid var(--white); backdrop-filter: blur(10px); }
+        .header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .header-flex h3 { font-weight: 800; font-size: 1.35rem; color: var(--text-main); }
+
+        .btn-confirm { background: linear-gradient(135deg, var(--accent), var(--primary)); color: white; border: none; padding: 12px 24px; border-radius: 12px; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; transition: 0.3s; font-size: 0.9rem; }
+        .btn-confirm:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 175, 145, 0.2); }
+        .btn-action { border: none; background: none; cursor: pointer; font-size: 1.1rem; margin: 0 3px; transition: 0.2s; }
+        .btn-edit { color: var(--accent); }
+        .btn-delete { color: var(--danger); }
+
+        /* TABELAS */
+        table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        th { text-align: left; padding: 12px 15px; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; font-weight: 700; }
+        tbody tr { background: var(--white); box-shadow: 0 2px 8px rgba(0,0,0,0.01); }
+        td { padding: 14px 15px; border-top: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
+        td:first-child { border-radius: 15px 0 0 15px; }
+        td:last-child { border-radius: 0 15px 15px 0; }
+
+        .badge { padding: 5px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-info { background: #dbeafe; color: #1e40af; } 
+
+        /* MODAIS */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.4); display: none; align-items: center; justify-content: center; z-index: 3000; backdrop-filter: blur(4px); }
+        .modal-content { background: white; padding: 35px; border-radius: 24px; width: 550px; text-align: center; position: relative; max-height: 90vh; overflow-y: auto; }
+        .close-btn { position: absolute; right: 25px; top: 20px; cursor: pointer; color: var(--text-muted); font-size: 1.4rem; }
+        
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        input, select { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 12px; width: 100%; outline: none; transition: 0.3s; color: var(--text-main); }
+        input:focus, select:focus { border-color: var(--primary); background: #fff; }
+
+        /* CHAT PRIVADO ISOLADO */
+        .chat-layout-wrapper { display: grid; grid-template-columns: 200px 1fr; gap: 15px; height: 380px; border: 2px solid #e2e8f0; border-radius: 15px; overflow: hidden; background: #f8fafc; }
+        .chat-channels-list { border-right: 1px solid #e2e8f0; background: white; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+        .channel-tab { padding: 10px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-align: left; color: var(--text-muted); }
+        .channel-tab.active { background: #f0fdfa; color: var(--primary); border-left: 4px solid var(--primary); }
+        
+        .chat-box { flex: 1; display: flex; flex-direction: column; height: 100%; }
+        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #fafafa; }
+        .msg { max-width: 75%; padding: 12px 16px; border-radius: 15px; font-size: 0.85rem; }
+        .msg.sent { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .msg.received { background: #e2e8f0; color: var(--text-main); align-self: flex-start; border-bottom-left-radius: 2px; }
+        .chat-media img { max-width: 100%; max-height: 150px; border-radius: 8px; margin-top: 5px; display: block; }
+        .chat-input-area { display: flex; border-top: 1px solid #e2e8f0; background: white; align-items: center; }
+        .chat-input-area input { border: none; margin-bottom: 0; flex: 1; }
+        .chat-tools-btn { background: none; border: none; color: var(--text-muted); font-size: 1.2rem; padding: 0 15px; cursor: pointer; }
+
+        #screen-blocked-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.95); z-index: 3500; display: none; align-items: center; justify-content: center; color: white; text-align: center; flex-direction: column; padding: 30px; }
+        #fatura-print-area { display: none; padding: 30px; background: white; color: black; font-family: 'Courier New', monospace; }
+
+        @media print {
+            body * { display: none !important; }
+            #fatura-print-area, #fatura-print-area * { display: block !important; }
+        }
+
+        /* ===== RESPONSIVIDADE ===== */
+
+        /* Tablet grande (≤1200px) */
+        @media (max-width: 1200px) {
+            .kpi-container { grid-template-columns: repeat(2, 1fr); }
+            .chart-grid { grid-template-columns: 1fr; height: auto; }
+            .chart-card { height: 280px; }
+        }
+
+        /* Tablet (≤1024px) */
+        @media (max-width: 1024px) {
+            :root { --sidebar-width: 220px; }
+            .main-content { padding: 20px; }
+            #pg-vendas > div { grid-template-columns: 1fr; }
+        }
+
+        /* Mobile/Tablet pequeno (≤768px) */
+        @media (max-width: 768px) {
+            :root { --sidebar-width: 0px; --sidebar-collapsed: 0px; }
+
+            .sidebar {
+                width: 260px !important;
+                transform: translateX(-100%);
+                z-index: 200;
+            }
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            .sidebar.collapsed {
+                width: 260px !important;
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0 !important;
+                padding: 15px;
+                width: 100%;
+            }
+
+            /* Botão hambúrguer */
+            #btn-hamburger {
+                display: flex !important;
+            }
+
+            .kpi-container { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .chart-grid { grid-template-columns: 1fr; height: auto; }
+            .chart-card { height: 250px; }
+
+            .login-card { width: 95vw !important; padding: 25px 20px; }
+
+            .modal-content { width: 95vw !important; padding: 25px 18px; }
+
+            .vfm-tabs-header { flex-wrap: wrap; gap: 6px; }
+            .vfm-tab-btn { font-size: 0.75rem; padding: 8px 12px; }
+
+            #pg-vendas > div { grid-template-columns: 1fr; }
+
+            .chat-layout-wrapper { grid-template-columns: 1fr; height: auto; }
+            .chat-channels-list { border-right: none; border-bottom: 1px solid #e2e8f0; flex-direction: row; flex-wrap: wrap; height: auto; max-height: 80px; }
+
+            .header-flex { flex-direction: column; align-items: flex-start; gap: 10px; }
+
+            table { display: block; overflow-x: auto; white-space: nowrap; }
+
+            .form-row { grid-template-columns: 1fr; }
+
+            .mod-vfm-panel-master .modal-content { height: 95vh !important; width: 98vw !important; }
+
+            #mod-portal-pacientes .modal-content { width: 98vw !important; }
+        }
+
+        /* Mobile pequeno (≤480px) */
+        @media (max-width: 480px) {
+            .kpi-container { grid-template-columns: 1fr; }
+            .kpi-card { padding: 16px; }
+            .btn-confirm { padding: 10px 16px; font-size: 0.82rem; }
+            .card { padding: 18px; }
+            .main-content { padding: 10px; }
+            .login-card { padding: 20px 15px; }
+        }
+
+        /* Botão hambúrguer (escondido por padrão no desktop) */
+        #btn-hamburger {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 300;
+            background: linear-gradient(135deg, var(--accent), var(--primary));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            width: 44px;
+            height: 44px;
+            font-size: 1.2rem;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,175,145,0.3);
+        }
+        /* Overlay escuro quando sidebar aberta no mobile */
+        #sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(15,23,42,0.4);
+            z-index: 150;
+        }
+        #sidebar-overlay.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <div id="vfm-toast" class="toast-notification">
+        <div id="vfm-toast-icon"></div>
+        <div id="vfm-toast-text"></div>
+    </div>
+
+    <button id="btn-hamburger" onclick="toggleMobileSidebar()"><i class="fas fa-bars"></i></button>
+    <div id="sidebar-overlay" onclick="closeMobileSidebar()"></div>
+
+    <div id="screen-blocked-overlay">
+        <i class="fas fa-lock" style="font-size: 4rem; color: var(--danger); margin-bottom: 20px;"></i>
+        <h2>CONTRATO DE ALUGUEL SUSPENSO</h2>
+        <p id="lbl-block-motivo" style="color: #94a3b8; margin-bottom: 25px; max-width: 500px; font-weight: 500;"></p>
+        <button class="btn-confirm" onclick="openMod('mod-renovacao-publica')">Efetuar Pagamento de Renovação</button>
+        <button class="btn-confirm" style="background:transparent; color:#94a3b8; box-shadow:none; margin-top:10px;" onclick="location.reload()">Voltar ao Menu Inicial</button>
+    </div>
+
+    <div id="login-screen">
+        <div class="login-card" id="box-login">
+            <div class="logo-box" style="margin: 0 auto 15px; width: 75px; height: 75px;">
+                <i class="fas fa-prescription-bottle-alt" style="font-size: 2.4rem;"></i>
+            </div>
+            <h2>SISTEMA VALENTINA</h2>
+            <p style="margin-bottom: 25px; font-weight: 500; color: var(--text-muted);">Acesso Direto via ID Inteligente</p>
+            
+            <input type="text" id="login-id" placeholder="Insira o seu Código / ID de Acesso">
+            <button class="btn-confirm" style="width:100%; justify-content: center;" onclick="tentarLogin()">Reconhecer e Entrar</button>
+            
+            <div class="login-footer-links">
+                <a href="#" style="color:var(--accent); font-weight:700;" onclick="openMod('mod-recuperar-id')">Esqueceu o seu Código / ID?</a>
+                <a href="#" style="margin-top:5px; font-weight:700; color:var(--primary);" onclick="openMod('mod-portal-pacientes')"><i class="fas fa-search-plus"></i> Procurar Medicamentos (Área do Paciente)</a>
+            </div>
+            
+            <hr style="margin: 20px 0; border: 0; border-top: 1px dashed #e2e8f0;">
+            <button class="btn-confirm" style="background: rgba(0, 175, 145, 0.08); color: var(--primary); width: 100%; justify-content: center; box-shadow: none;" onclick="alternarFormLogin(true)"><i class="fas fa-plus-circle"></i> Alugar Nova Instância (VFM)</button>
+        </div>
+
+        <div class="login-card" id="box-cadastro" style="display: none; width: 520px;">
+            <h2>Aluguel de Nova Instância SaaS</h2>
+            <p style="margin-bottom: 20px; font-weight: 500; color: var(--text-muted);">A sua conta iniciará completamente vazia e zerada</p>
+            
+            <input type="text" id="cad-nome" placeholder="Nome da Farmácia (Apenas Letras)" oninput="validarApenasLetras(this)">
+            <input type="text" id="cad-nif" placeholder="NIF Oficial da Farmácia (Apenas Números)" oninput="validarApenasNumeros(this)">
+            <input type="email" id="cad-email" placeholder="Email Geral da Unidade">
+            <input type="text" id="cad-tel" placeholder="Telefone Oficial da Unidade" oninput="validarApenasNumeros(this)">
+            
+            <div class="form-row">
+                <select id="cad-pacote" onchange="atualizarValoresSimulados()">
+                    <option value="mini">MINI (PDV + Balanço)</option>
+                    <option value="mais">MAIS (Estoque + Gráficos)</option>
+                    <option value="plus">PLUS (Completo + Chat)</option>
+                </select>
+                <select id="cad-tempo" onchange="atualizarValoresSimulados()">
+                    <option value="3">3 Meses (Bloqueio Automático)</option>
+                    <option value="6">6 Meses</option>
+                    <option value="12">1 Ano</option>
+                </select>
+            </div>
+
+            <div class="pay-box" style="background: #f8fafc; border: 2px dashed #00af91; padding: 15px; border-radius: 12px; margin-bottom: 12px; text-align: left; font-size: 0.8rem;">
+                <p style="font-weight: 700; color: var(--primary);">Gateway de Ativação VFM Angola</p>
+                <p>Valor de Aluguel: <b id="lbl-simula-valor">0 KZ</b></p>
+                <p style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">IBAN VFM: AO06.0040.0000.5432.1098.1012.3</p>
+                <input type="text" id="cad-comprovativo" placeholder="Nº do Comprovativo Bancário" style="margin-top:5px; padding:6px; font-size:0.75rem;">
+            </div>
+
+            <button class="btn-confirm" style="width:100%; justify-content: center;" onclick="realizarCadastroFarmacia()">Concluir Aluguel</button>
+            <button class="btn-confirm" style="background: transparent; color: var(--text-muted); width: 100%; justify-content: center; box-shadow: none; margin-top:5px;" onclick="alternarFormLogin(false)">Cancelar</button>
+        </div>
+
+        <div style="margin-top: 30px; font-size: 0.8rem;">
+            <a href="#" style="color: var(--text-muted); text-decoration: none; font-weight: 500;" onclick="openMod('mod-auth-vfm-root')"><i class="fas fa-lock-open"></i> Entrar como VFM</a>
+        </div>
+    </div>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="logo-area" onclick="toggleSidebar()">
+            <div class="logo-box"><i class="fas fa-prescription-bottle-alt" id="default-logo-icon" style="font-size: 1.8rem;"></i><img id="side-logo-img" style="display:none;"></div>
+            <span id="side-school-name">KIMONO VALENTINA</span>
+        </div>
+        
+        <div id="client-links-zone">
+            <div class="nav-link active" id="link-dash" onclick="nav('dash')"><i class="fas fa-chart-line"></i> <span>Painel de Balanço</span></div>
+            <div id="admin-only-links">
+                <div class="nav-link" id="link-compras" onclick="nav('compras')"><i class="fas fa-truck-loading"></i> <span>Fornecedores</span></div>
+                <div class="nav-link" id="link-medicamentos" onclick="nav('medicamentos')"><i class="fas fa-boxes"></i> <span>Estoque Geral</span></div>
+                <div class="nav-link" id="link-farmaceuticos" onclick="nav('farmaceuticos')"><i class="fas fa-user-md"></i> <span>Funcionários</span></div>
+            </div>
+            <div class="nav-link" id="link-vendas" onclick="nav('vendas')"><i class="fas fa-cash-register"></i> <span>Balcão de Vendas (PDV)</span></div>
+            <div class="nav-link" id="link-logs" onclick="nav('logs')"><i class="fas fa-history"></i> <span>Histórico / Caixa</span></div>
+            <div class="nav-link" id="link-chat" onclick="nav('chat')" style="display: none;"><i class="fas fa-comments"></i> <span>Chat Interno</span></div>
+            <div id="admin-config-link" class="nav-link" onclick="nav('config')"><i class="fas fa-cog"></i> <span>Definições</span></div>
+        </div>
+
+        <div style="margin-top: auto; padding: 10px 5px;" id="display-badge-plano">
+            <span class="badge" id="lbl-plano-ativo" style="width:100%; text-align:center;">Plano</span>
+        </div>
+        <button class="btn-confirm" style="background:#f1f5f9; color:#475569; width:100%; justify-content:center; box-shadow: none;" onclick="location.reload()"><i class="fas fa-sign-out-alt"></i> <span>Sair</span></button>
+    </nav>
+
+    <main class="main-content" id="main-content">
+        
+        <section id="pg-dash" class="page active">
+            <div class="kpi-container">
+                <div class="kpi-card"><div class="kpi-icon"><i class="fas fa-wallet" style="color:var(--accent)"></i></div><div><h2 id="k-faturamento">0 KZ</h2><p id="lbl-kpi-fat-desc">Faturamento</p></div></div>
+                <div class="kpi-card" id="card-kpi-lucro"><div class="kpi-icon"><i class="fas fa-hand-holding-usd" style="color:var(--success)"></i></div><div><h2 id="k-lucro" style="color:var(--success)">0 KZ</h2><p>Lucro Real</p></div></div>
+                <div class="kpi-card"><div class="kpi-icon"><i class="fas fa-exclamation-circle" style="color:var(--danger)"></i></div><div><h2 id="k-critico">0</h2><p>Estoque Crítico (≤5)</p></div></div>
+                <div class="kpi-card"><div class="kpi-icon"><i class="fas fa-hourglass-half" style="color:var(--warning)"></i></div><div><h2 id="k-expirados">0</h2><p>Lotes Expirados</p></div></div>
+            </div>
+            
+            <div class="chart-grid" id="charts-area">
+                <div class="chart-card">
+                    <h4><i class="fas fa-chart-area"></i> Fluxo Estatístico Comercial de Caixa</h4>
+                    <div class="chart-container-wrapper"><canvas id="chartLine"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h4><i class="fas fa-chart-pie"></i> Estado de Validade Sanitária</h4>
+                    <div class="chart-container-wrapper"><canvas id="chartDoughnut"></canvas></div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>Rupturas e Validades Críticas de Lotes</h3>
+                <table id="tbl-visibilidade">
+                    <thead><tr><th>Medicamento</th><th>Fornecedor</th><th>Qtd Restante</th><th>Validade</th><th>Estado Sanitário</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="pg-compras" class="page">
+            <div class="card">
+                <div class="header-flex">
+                    <h3>Abastecimento Logístico por Lotes</h3>
+                    <button class="btn-confirm" onclick="openAddCompra()">+ Nova Entrada de Lote</button>
+                </div>
+                <table id="tbl-compras-logs">
+                    <thead><tr><th>Fármaco</th><th>Fornecedor</th><th>Qtd Inserida</th><th>Custo Lâmina</th><th>Preço Venda</th><th>Vencimento</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="pg-medicamentos" class="page">
+            <div class="card">
+                <h3>Catálogo de Estoque (Controle por Nome do Fármaco)</h3>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:15px;">Abaixo é possível gerenciar e visualizar as quantidades consolidadas de cada medicamento na sua unidade.</p>
+                <table id="tbl-medicamentos">
+                    <thead><tr><th>Medicamento / Fármaco</th><th>Categoria Clínica</th><th>Quantidade Total em Caixa</th><th>Preço Unitário de Venda</th><th>Ações</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="pg-farmaceuticos" class="page">
+            <div class="card">
+                <div class="header-flex">
+                    <h3>Quadro de Funcionários Operacionais</h3>
+                    <button class="btn-confirm" onclick="openAddFarmaceutico()">+ Adicionar Operador</button>
+                </div>
+                <table id="tbl-farmaceuticos">
+                    <thead><tr><th>Nome Completo</th><th>Função / Nível</th><th>Telefone de Resgate</th><th>Código / ID de Acesso</th><th>Ações</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="pg-vendas" class="page">
+            <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 25px;">
+                <div class="card">
+                    <h3>Disponíveis para Saída Imediata</h3>
+                    <p id="farm-welcome" style="color:var(--primary); font-weight:600; font-size:0.85rem; margin-bottom:10px;"></p>
+                    <table id="tbl-vendas-pdv">
+                        <thead><tr><th>Produto</th><th>Preço</th><th>Estoque</th><th>Estado</th><th>Ação</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="card" style="border: 2px solid var(--primary);">
+                    <h3><i class="fas fa-shopping-basket"></i> Cesto de Venda</h3>
+                    <input type="text" id="cart-cliente" placeholder="Nome do Cliente" style="margin-top:10px;">
+                    <div id="cart-items-container" style="max-height: 180px; overflow-y: auto; margin: 15px 0;"></div>
+                    <div style="display:flex; justify-content:between; margin-bottom:15px; font-weight:700;">
+                        <span>TOTAL DO CAIXA:</span> <span id="cart-total" style="color:var(--accent)">0 KZ</span>
+                    </div>
+                    <button class="btn-confirm" style="width:100%; background:var(--success);" onclick="finalizarVenda()">Concluir Saída</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="pg-logs" class="page">
+            <div class="card">
+                <h3>Histórico de Caixa e Faturas Emitidas</h3>
+                <table id="tbl-logs">
+                    <thead><tr><th>Horário</th><th>Operação Efetuada</th><th>Operador</th><th>Ação</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="pg-chat" class="page">
+            <div class="card">
+                <h3><i class="fas fa-comments"></i> Mensagens e Ocorrências Privadas</h3>
+                <div class="chat-layout-wrapper" style="margin-top:15px;">
+                    <div class="chat-channels-list" id="chat-channels-container"></div>
+                    <div class="chat-box">
+                        <div class="chat-messages" id="chat-flow-container"></div>
+                        <div class="chat-input-area">
+                            <input type="text" id="in-chat-txt" placeholder="Enviar mensagem privada..." onkeydown="if(event.key === 'Enter') enviarMensagemChat(false, null)">
+                            <input type="file" id="chat-file-uploader" style="display:none;" accept="image/*" onchange="processarUploadImagemChat(event)">
+                            <button class="chat-tools-btn" onclick="document.getElementById('chat-file-uploader').click()"><i class="fas fa-camera"></i></button>
+                            <button class="btn-confirm" style="border-radius:0;" onclick="enviarMensagemChat(false, null)"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pg-config" class="page">
+            <div class="card">
+                <div class="header-flex"><h3>Identidade da Unidade</h3><button class="btn-confirm" onclick="openConfigModal()">Alterar Dados</button></div>
+                <div style="display:flex; gap:20px; align-items:center;">
+                    <div class="logo-box" style="width:100px; height:100px; background:#f8fafc;"><img id="disp-logo-img" style="width:100%; height:100%; object-fit:contain; display:none;"><i class="fas fa-prescription-bottle-alt" id="disp-logo-icon" style="color:#cbd5e1; font-size:2rem;"></i></div>
+                    <div>
+                        <h4 id="disp-nome" style="color:var(--primary)">---</h4>
+                        <p>NIF: <span id="disp-nif">---</span> | Tel: <span id="disp-tel">---</span></p>
+                        <p>Email: <span id="disp-email">---</span></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="mod-auth-vfm-root" class="modal">
+        <div class="modal-content" style="width:400px;">
+            <span class="close-btn" onclick="closeModals()">×</span>
+            <h3>Infraestrutura VFM</h3>
+            <p style="font-size:0.8rem; margin-bottom:15px; color:var(--text-muted);">Autenticação master de controle de mercado da plataforma.</p>
+            <input type="password" id="vfm-root-pass" placeholder="Chave de Infraestrutura Master VFM">
+            <button class="btn-confirm" style="width:100%; background:var(--vfm-color);" onclick="verificarLoginVFM()">Acessar Painel Master VFM</button>
+        </div>
+    </div>
+
+    <div id="mod-vfm-panel-master" class="modal" style="background:#f1f5f9; pading:0;">
+        <div class="modal-content" style="width:90%; max-width:1100px; height:90vh; text-align:left; display:flex; flex-direction:column; background:white; padding:30px;">
+            <span class="close-btn" onclick="closeModals(); location.reload();" style="font-size:2rem; top:15px;">×</span>
+            
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:15px;">
+                <div class="logo-box" style="background:var(--vfm-color); width:45px; height:45px;"><i class="fas fa-server"></i></div>
+                <div>
+                    <h2 style="color:var(--vfm-color); font-weight:800; font-size:1.4rem;">VFM - Visão para um Futuro Melhor</h2>
+                    <small style="color:var(--text-muted); font-weight:600;">Central SaaS Provedor Master do Ecossistema Valentina</small>
+                </div>
+            </div>
+
+            <div class="vfm-tabs-header">
+                <button class="vfm-tab-btn active" onclick="switchVFMTab('vfm-t-dash')"><i class="fas fa-chart-pie"></i> Dashboard & Lucros</button>
+                <button class="vfm-tab-btn" onclick="switchVFMTab('vfm-t-contratos')"><i class="fas fa-file-contract"></i> Farmácias & Contratos</button>
+                <button class="vfm-tab-btn" onclick="switchVFMTab('vfm-t-credenciais')"><i class="fas fa-users-cog"></i> Gestão Geral de Credenciais</button>
+                <button class="vfm-tab-btn" onclick="switchVFMTab('vfm-t-planos')"><i class="fas fa-file-invoice-dollar"></i> Planos & Mensalidades</button>
+            </div>
+
+            <div style="flex:1; overflow-y:auto; padding-right:5px;">
+                <div id="vfm-t-dash" class="vfm-tab-content active">
+                    <div class="kpi-container">
+                        <div class="kpi-card" style="border-left:4px solid var(--vfm-color);"><div class="kpi-icon"><i class="fas fa-university" style="color:var(--vfm-color)"></i></div><div><h2 id="vfm-kpi-lucro">0 KZ</h2><p>Faturamento Total VFM</p></div></div>
+                        <div class="kpi-card" style="border-left:4px solid var(--success);"><div class="kpi-icon"><i class="fas fa-check-double" style="color:var(--success)"></i></div><div><h2 id="vfm-kpi-ativas">0</h2><p>Assinaturas Ativas</p></div></div>
+                        <div class="kpi-card" style="border-left:4px solid var(--danger);"><div class="kpi-icon"><i class="fas fa-ban" style="color:var(--danger)"></i></div><div><h2 id="vfm-kpi-bloqueadas">0</h2><p>Contas Bloqueadas</p></div></div>
+                        <div class="kpi-card" style="border-left:4px solid var(--warning);"><div class="kpi-icon"><i class="fas fa-calendar-check" style="color:var(--warning)"></i></div><div><h2 id="vfm-kpi-mes">0</h2><p>Assinaturas do Mês</p></div></div>
+                    </div>
+                    <div style="background:#f8fafc; padding:20px; border-radius:15px; border:1px solid #e2e8f0;">
+                        <h4 style="font-weight:700; margin-bottom:15px;"><i class="fas fa-chart-line"></i> Gráfico de Rentabilidade Corporativa da Plataforma</h4>
+                        <div style="height:220px; position:relative;"><canvas id="vfmLineChart"></canvas></div>
+                    </div>
+                </div>
+
+                <div id="vfm-t-contratos" class="vfm-tab-content">
+                    <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:10px;">Instâncias e Aluguéis Ativos</h3>
+                    <table id="tbl-vfm-farmacias">
+                        <thead><tr><th>Farmácia / NIF</th><th>Pacote Alugado</th><th>Tempo Restante</th><th>Estado</th><th>Ações Contratuais</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div id="vfm-t-credenciais" class="vfm-tab-content">
+                    <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:10px;">Auditoria de Contas Operacionais (Admins e Farmacêuticos)</h3>
+                    <table id="tbl-vfm-usuarios-geral">
+                        <thead><tr><th>Nome do Operador</th><th>Nível de Acesso</th><th>ID / Código Único</th><th>Farmácia Origem</th><th>Ação Direta</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div id="vfm-t-planos" class="vfm-tab-content">
+                    <h3>Relatório de Faturamento e Controle de Planos</h3>
+                    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:15px;">Monitoramento financeiro mensal de entradas de aluguel por gateway bancário.</p>
+                    <div style="background:#f0fdfa; padding:20px; border-radius:15px; margin-bottom:20px;">
+                        <p style="font-weight:700; color:var(--primary);">Resumo de Arrecadação por Categoria:</p>
+                        <ul style="margin-top:10px; padding-left:20px; font-size:0.9rem; display:grid; grid-template-columns:1fr 1fr; gap:10px;" id="vfm-lista-arrecadacao-planos"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="mod-portal-pacientes" class="modal" style="background:#fafafa;">
+        <div class="modal-content" style="width:80%; max-width:850px; text-align:left;">
+            <span class="close-btn" onclick="closeModals()">×</span>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px; color:var(--primary)">
+                <i class="fas fa-search-location" style="font-size:1.8rem;"></i>
+                <div>
+                    <h3>Portal Web de Busca do Paciente</h3>
+                    <p style="font-size:0.8rem; color:var(--text-muted);">Pesquise o fármaco para encontrar a farmácia mais próxima com o menor preço de Angola</p>
+                </div>
+            </div>
+            
+            <div style="display:flex; gap:10px; margin-bottom:20px;">
+                <input type="text" id="paciente-busca-txt" placeholder="Digite o nome do medicamento (Ex: Quinino)..." style="margin-bottom:0;">
+                <button class="btn-confirm" onclick="executarBuscaMedicamentoPaciente()"><i class="fas fa-search"></i> Pesquisar</button>
+            </div>
+
+            <div id="paciente-resultado-zona" style="max-height:300px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:15px; background:white; padding:15px;">
+                <p style="color:var(--text-muted); font-size:0.85rem; text-align:center; padding:20px;">Insira o nome do medicamento acima para realizar a busca comparativa.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="mod-encomenda-paciente-final" class="modal">
+        <div class="modal-content" style="width:400px;">
+            <span class="close-btn" onclick="closeModals()">×</span>
+            <h3>Reservar Medicamento</h3>
+            <p id="lbl-info-encomenda-resumo" style="font-size:0.85rem; margin-bottom:15px; text-align:left;"></p>
+            <input type="text" id="paciente-nome-encomenda" placeholder="O seu nome completo">
+            <input type="text" id="paciente-tel-encomenda" placeholder="O seu contacto telefónico" oninput="validarApenasNumeros(this)">
+            <button class="btn-confirm" style="width:100%;" onclick="confirmarEncomendaPacienteNoFluxo()">Confirmar Encomenda e Reservar</button>
+        </div>
+    </div>
+
+    <div id="mod-compra" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModals()">×</span>
+            <h3>Entrada de Lote de Fornecedor</h3>
+            <input id="in-comp-nome" placeholder="Nome do Medicamento (Ex: Quinino)">
+            <input id="in-comp-cat" placeholder="Categoria Clínica">
+            <input id="in-comp-forn" placeholder="Nome do Fornecedor">
+            <div class="form-row">
+                <input type="number" id="in-comp-qtd" placeholder="Quantidade" oninput="validarApenasNumeros(this)">
+                <input type="date" id="in-comp-val">
+            </div>
+            <div class="form-row">
+                <input type="number" id="in-comp-custo" placeholder="Custo Unitário (KZ)" oninput="calcularSugestao(); validarApenasNumeros(this);">
+                <input type="number" id="in-comp-lucro" placeholder="Margem (%)" value="35" oninput="calcularSugestao(); validarApenasNumeros(this);">
+            </div>
+            <div style="background: #f0fdfa; padding: 12px; border-radius: 12px; margin-bottom: 15px; text-align: left; font-size: 0.85rem; color: #0f766e;">
+                <b>Venda Final Unitária:</b> <span id="sugestao-venda">0.00 KZ</span>
+            </div>
+            <button class="btn-confirm" style="width:100%" onclick="handleCompra()">Salvar Lote e Limpar</button>
+        </div>
+    </div>
+
+    <div id="mod-farmaceutico" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModals()">×</span>
+            <h3 id="farm-modal-title">Cadastrar Novo Operador</h3>
+            <input id="in-farm-nome" placeholder="Nome Completo do Funcionário" oninput="validarApenasLetras(this)">
+            <input id="in-farm-tel" placeholder="Nº de Telefone do Funcionário" oninput="validarApenasNumeros(this)">
+            <select id="in-farm-cargo">
+                <option value="Farmacêutico">Farmacêutico</option>
+                <option value="Administrador">Administrador</option>
+            </select>
+            <button class="btn-confirm" style="width:100%; justify-content:center;" onclick="handleFarmaceutico()">Salvar Dados</button>
+        </div>
+    </div>
+
+    <div id="mod-recuperar-id" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModals()">×</span>
+            <h3>Recuperar Código / ID</h3>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 15px;">Insira o Nome da sua Farmácia e o seu Número de Telefone cadastrado para resgatar as credenciais.</p>
+            <input type="text" id="rec-nome-farm" placeholder="Nome Comercial da Farmácia">
+            <input type="text" id="rec-tel" placeholder="Telefone do Operador" oninput="validarApenasNumeros(this)">
+            <button class="btn-confirm" style="width: 100%; justify-content: center;" onclick="executarRecuperacaoID()">Pesquisar Credenciais</button>
+            <div id="rec-resultado-box" style="margin-top:15px; display:none; background:#f1f5f9; padding:15px; border-radius:12px; text-align:left; max-height:150px; overflow-y:auto;"></div>
+        </div>
+    </div>
+
+    <div id="mod-vfm-editar-usuario" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModals()">×</span>
+            <h3>VFM - Modificar Operador</h3>
+            <input type="text" id="vfm-edit-nome" placeholder="Nome do Operador">
+            <select id="vfm-edit-cargo"><option value="Administrador">Administrador</option><option value="Farmacêutico">Farmacêutico</option></select>
+            <button class="btn-confirm" style="width:100%; background:var(--vfm-color);" onclick="salvarEdicaoUsuarioViaVFM()">Gravar Alterações</button>
+        </div>
+    </div>
+
+    <div id="mod-config" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModals()">×</span>
+            <h3>Atualizar Dados Corporativos</h3>
+            <input id="conf-nome" placeholder="Nome Comercial" oninput="validarApenasLetras(this)">
+            <input id="conf-email" placeholder="Email">
+            <input id="conf-tel" placeholder="Contacto" oninput="validarApenasNumeros(this)">
+            <input type="file" onchange="loadLogo(event)" style="padding-top:5px;">
+            <button class="btn-confirm" style="width:100%; margin-top:10px;" onclick="saveConfig()">Salvar Alterações</button>
+        </div>
+    </div>
+
+    <div id="mod-renovacao-publica" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModals()">×</span>
+            <h3>Renovação de Assinatura VFM</h3>
+            <select id="renova-tempo-select"><option value="3">Mais 3 Meses</option><option value="6">Mais 6 Meses</option><option value="12">Mais 1 Ano</option></select>
+            <input type="text" id="renova-comprovativo-txt" placeholder="Nº Comprovativo de Renovação" style="margin-top:10px;">
+            <button class="btn-confirm" style="width:100%; background:var(--vfm-color);" onclick="processarRenovacaoPublica()">Validar Comprovativo</button>
+        </div>
+    </div>
+
+    <div id="mod-confirm" class="modal">
+        <div class="modal-content">
+            <i class="fas fa-exclamation-circle" style="font-size:3rem; color:var(--danger); margin-bottom:15px;"></i>
+            <h3>Deseja eliminar permanentemente este registo?</h3>
+            <div style="display:flex; gap:12px; justify-content:center; margin-top:20px;">
+                <button class="btn-confirm" style="background:#e2e8f0; color:#475569; box-shadow:none;" onclick="closeModals()">Cancelar</button>
+                <button class="btn-confirm" style="background:var(--danger);" id="btn-delete-final">Confirmar e Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="fatura-print-area">
+        <div style="text-align:center; margin-bottom:20px; border-bottom:1px dashed #000; padding-bottom:10px;">
+            <h2 id="f-empresa">KIMONO VALENTINA</h2>
+            <p>NIF: <span id="f-nif-doc">---</span> | Tel: <span id="f-tel">---</span></p>
+        </div>
+        <p><b>Data:</b> <span id="f-data">---</span></p>
+        <p><b>Cliente:</b> <span id="f-cliente">---</span></p>
+        <p><b>Operador:</b> <span id="f-operador">---</span></p>
+        <p>------------------------------------------</p>
+        <div id="f-itens"></div>
+        <p>------------------------------------------</p>
+        <p style="font-size:1.2rem; font-weight:700;">TOTAL PAGO: <span id="f-total">0 KZ</span></p>
+    </div>
+
+    <script>
+        // --- BASE DE DADOS GLOBAL ---
+        let globalFarms = JSON.parse(localStorage.getItem('vfm_saas_farms_v3')) || [];
+        let currentFarmId = localStorage.getItem('vfm_current_farm_id_v3') || "";
+        let dbKey = currentFarmId ? `kimono_v3_data_${currentFarmId}` : null;
+        let db = dbKey ? JSON.parse(localStorage.getItem(dbKey)) : null;
+
+        let currentUser = null;
+        let editingId = null;
+        let chatTargetUserCode = null;
+        let vfmEditingTarget = null;
+        let alvoEncomendaPaciente = null;
+        let carrinho = [];
+        let myCharts = {};
+
+        function showToast(mensagem, tipo = 'success') {
+            const toast = document.getElementById('vfm-toast');
+            const txt = document.getElementById('vfm-toast-text');
+            const icon = document.getElementById('vfm-toast-icon');
+            txt.innerText = mensagem;
+            toast.className = "toast-notification active";
+            if(tipo === 'error') { toast.classList.add('error'); icon.innerHTML = `<i class="fas fa-times-circle" style="color:var(--danger); font-size:1.2rem;"></i>`; }
+            else if(tipo === 'info') { toast.classList.add('info'); icon.innerHTML = `<i class="fas fa-bell" style="color:var(--info); font-size:1.2rem;"></i>`; }
+            else { icon.innerHTML = `<i class="fas fa-check-circle" style="color:var(--success); font-size:1.2rem;"></i>`; }
+            setTimeout(() => { toast.classList.remove('active'); }, 3500);
+        }
+
+        function validarApenasLetras(input) { input.value = input.value.replace(/[0-9]/g, ''); }
+        function validarApenasNumeros(input) { input.value = input.value.replace(/[^0-9]/g, ''); }
+        function alternarFormLogin(mostrarCadastro) {
+            document.getElementById('box-login').style.display = mostrarCadastro ? 'none' : 'block';
+            document.getElementById('box-cadastro').style.display = mostrarCadastro ? 'block' : 'none';
+        }
+
+        function atualizarValoresSimulados() {
+            const pacote = document.getElementById('cad-pacote').value;
+            const tempo = parseInt(document.getElementById('cad-tempo').value);
+            let base = pacote === 'mini' ? 45000 : (pacote === 'mais' ? 75000 : 120000);
+            document.getElementById('lbl-simula-valor').innerText = (base * (tempo / 3)).toLocaleString() + " KZ";
+        }
+
+        // --- ENTRADA NO PORTAL MASTER VFM DISCRETO ---
+        function verificarLoginVFM() {
+            const pass = document.getElementById('vfm-root-pass').value.trim();
+            if(pass === 'VFM2026') {
+                closeModals();
+                document.getElementById('mod-vfm-panel-master').style.display = 'flex';
+                renderPainelVFMCompleto();
+                showToast("Acesso ROOT concedido ao Provedor Master VFM.", "info");
+            } else {
+                showToast("Chave mestra VFM incorreta.", "error");
+            }
+        }
+
+        function switchVFMTab(tabId) {
+            document.querySelectorAll('.vfm-tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.vfm-tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // --- NOVO REGISTRO TOTALMENTE ZERADO ---
+        function realizarCadastroFarmacia() {
+            const nome = document.getElementById('cad-nome').value.trim().toUpperCase();
+            const nif = document.getElementById('cad-nif').value.trim();
+            const email = document.getElementById('cad-email').value.trim();
+            const tel = document.getElementById('cad-tel').value.trim();
+            const pacote = document.getElementById('cad-pacote').value;
+            const tempo = document.getElementById('cad-tempo').value;
+            const comp = document.getElementById('cad-comprovativo').value.trim();
+
+            if(!nome || !nif || !email || !tel || !comp) return showToast("Preencha todos os campos contratuais.", "error");
+            if(globalFarms.some(f => f.nif === nif)) return showToast("Este NIF já está cadastrado no sistema.", "error");
+
+            const farmId = "FARM-" + Math.floor(100000 + Math.random() * 900000);
+            const adminCode = "ADM-" + Math.floor(1000 + Math.random() * 8999);
+
+            let dataExp = new Date();
+            dataExp.setMonth(dataExp.getMonth() + parseInt(tempo));
+
+            let estruturaLimpa = {
+                config: { nome, email, tel, nif, pacote, validadeLicenca: dataExp.toISOString(), bloqueada: false, logo: null },
+                medicamentos: [], 
+                farmaceuticos: [{ id: Date.now(), nome: "Administrador Principal", cargo: "Administrador", telefone: tel, codigo: adminCode }],
+                compras: [],
+                vendasRealizadas: [],
+                chatMensagens: []
+            };
+
+            globalFarms.push({ id: farmId, nome, nif, pacote, mesCadastro: new Date().getMonth() });
+            localStorage.setItem(`kimono_v3_data_${farmId}`, JSON.stringify(estruturaLimpa));
+            localStorage.setItem('vfm_saas_farms_v3', JSON.stringify(globalFarms));
+
+            alternarFormLogin(false);
+            document.getElementById('login-id').value = adminCode;
+            showToast(`Instância ativada com sucesso! Código do Administrador: ${adminCode}`, "info");
+        }
+
+        // --- LOGIN INTELIGENTE POR ID ---
+        function tentarLogin() {
+            const id = document.getElementById('login-id').value.trim();
+            if(!id) return showToast("Por favor, digite seu ID de Acesso.", "error");
+
+            let targetFarmId = null;
+            let targetUser = null;
+
+            for (let farm of globalFarms) {
+                let sDb = JSON.parse(localStorage.getItem(`kimono_v3_data_${farm.id}`));
+                if(sDb && sDb.farmaceuticos) {
+                    let u = sDb.farmaceuticos.find(x => x.codigo === id);
+                    if(u) { targetFarmId = farm.id; targetUser = u; break; }
+                }
+            }
+
+            if(!targetFarmId) return showToast("Nenhum usuário correspondente localizado em Angola.", "error");
+
+            currentFarmId = targetFarmId;
+            localStorage.setItem('vfm_current_farm_id_v3', currentFarmId);
+            dbKey = `kimono_v3_data_${currentFarmId}`;
+            db = JSON.parse(localStorage.getItem(dbKey));
+
+            const exp = new Date(db.config.validadeLicenca);
+            if(new Date() > exp || db.config.bloqueada === true) {
+                document.getElementById('lbl-block-motivo').innerText = `A licença da farmácia ${db.config.nome} expirou em ${exp.toLocaleDateString()} e foi suspensa automaticamente.`;
+                document.getElementById('screen-blocked-overlay').style.display = 'flex';
+                return;
+            }
+
+            currentUser = { nome: targetUser.nome, tipo: targetUser.cargo === 'Administrador' ? 'admin' : 'farm', id: targetUser.codigo };
+            
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('sidebar').style.display = 'flex';
+            document.getElementById('main-content').style.display = 'block';
+
+            setupInstanciaPainel(currentUser.tipo);
+            showToast(`Seja bem-vindo à farmácia ${db.config.nome}!`);
+        }
+
+        function setupInstanciaPainel(role) {
+            const pacote = db.config.pacote || "mini";
+            const lbl = document.getElementById('lbl-plano-ativo');
+            lbl.innerText = "PLANO " + pacote.toUpperCase();
+            lbl.className = pacote === 'mini' ? "badge badge-warning" : (pacote === 'mais' ? "badge badge-info" : "badge badge-success");
+
+            if(role === 'admin') {
+                document.getElementById('admin-only-links').style.display = 'block';
+                document.getElementById('admin-config-link').style.display = 'flex';
+                document.getElementById('card-kpi-lucro').style.display = 'flex';
+                document.getElementById('lbl-kpi-fat-desc').innerText = "Faturamento Geral";
+                document.getElementById('charts-area').style.display = pacote === 'mini' ? 'none' : 'grid';
+                document.getElementById('link-chat').style.display = pacote === 'plus' ? 'flex' : 'none';
+                
+                const primeiroFunc = db.farmaceuticos.find(x => x.cargo !== 'Administrador');
+                if(primeiroFunc) chatTargetUserCode = primeiroFunc.codigo;
+                nav('dash');
+            } else {
+                document.getElementById('admin-only-links').style.display = 'none';
+                document.getElementById('admin-config-link').style.display = 'none';
+                document.getElementById('card-kpi-lucro').style.display = 'none';
+                document.getElementById('lbl-kpi-fat-desc').innerText = "Vendas do Turno";
+                document.getElementById('charts-area').style.display = 'none';
+                document.getElementById('link-chat').style.display = pacote === 'plus' ? 'flex' : 'none';
+                document.getElementById('farm-welcome').innerText = "Operador Ativo: " + currentUser.nome;
+                
+                chatTargetUserCode = currentUser.id;
+                nav('vendas');
+            }
+        }
+
+        function nav(p) {
+            document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            const target = document.getElementById('pg-'+p);
+            if(target) target.classList.add('active');
+            const activeLink = document.querySelector(`[onclick="nav('${p}')"]`);
+            if(activeLink) activeLink.classList.add('active');
+            render();
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+            document.getElementById('main-content').classList.toggle('expanded');
+        }
+        function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+        function openMod(id) { editingId = null; document.getElementById(id).style.display = 'flex'; }
+        function openAddCompra() { openMod('mod-compra'); }
+        function openAddFarmaceutico() { openMod('mod-farmaceutico'); }
+        function saveDB() { if(dbKey && db) localStorage.setItem(dbKey, JSON.stringify(db)); }
+
+        function calcularSugestao() {
+            const custo = parseFloat(document.getElementById('in-comp-custo').value) || 0;
+            const lucro = parseFloat(document.getElementById('in-comp-lucro').value) || 0;
+            document.getElementById('sugestao-venda').innerText = (custo + (custo * (lucro / 100))).toFixed(2) + " KZ";
+        }
+
+        // --- RECUPERAÇÃO DE ID SEM TRAVAS ---
+        function ejecutarRecuperacaoID() {
+            const nomeFarm = document.getElementById('rec-nome-farm').value.trim().toUpperCase();
+            const tel = document.getElementById('rec-tel').value.trim();
+            const box = document.getElementById('rec-resultado-box');
+
+            if(!nomeFarm || !tel) return showToast("Por favor, preencha os dados solicitados.", "error");
+            
+            let htmlResult = "";
+            globalFarms.forEach(f => {
+                let sDb = JSON.parse(localStorage.getItem(`kimono_v3_data_${f.id}`));
+                if(sDb && sDb.config.nome.toUpperCase().includes(nomeFarm)) {
+                    sDb.farmaceuticos.forEach(u => {
+                        if(u.telefone === tel) {
+                            htmlResult += `<p style='font-size:0.8rem;'>• <b>${u.nome}</b> (${u.cargo}) → Código ID: <code style='background:white; padding:2px 5px; border-radius:4px; font-weight:800;'>${u.codigo}</code></p>`;
+                        }
+                    });
+                }
+            });
+
+            box.style.display = 'block';
+            box.innerHTML = htmlResult || "<span style='color:var(--danger); font-size:0.75rem;'>Nenhum operador com este telefone localizado nesta farmácia.</span>";
+        }
+
+        // --- COMPRAS DE LOTES (COM TOTAL LIMPEZA DO FORMULÁRIO) ---
+        function handleCompra() {
+            const nome = document.getElementById('in-comp-nome').value.trim().toUpperCase();
+            const cat = document.getElementById('in-comp-cat').value.trim();
+            const forn = document.getElementById('in-comp-forn').value.trim();
+            const qtd = parseInt(document.getElementById('in-comp-qtd').value) || 0;
+            const val = document.getElementById('in-comp-val').value;
+            const custo = parseFloat(document.getElementById('in-comp-custo').value) || 0;
+
+            if(!nome || !cat || !forn || qtd <= 0 || !val || custo <= 0) return showToast("Preencha a ficha do lote.", "error");
+
+            const precoVenda = parseFloat(document.getElementById('sugestao-venda').innerText) || (custo * 1.35);
+            
+            db.medicamentos.push({ id: Date.now(), nome, categoria: cat, fornecedor: forn, qtd, validade: val, custo, preco: precoVenda });
+            db.compras.unshift({ nome, fornecedor: forn, qtd, custo, preco: precoVenda, validade: val });
+            
+            saveDB();
+            
+            // LIMPEZA COMPLETA DOS CAMPOS DO FORMULÁRIO CONFORME SOLICITADO
+            document.getElementById('in-comp-nome').value = '';
+            document.getElementById('in-comp-cat').value = '';
+            document.getElementById('in-comp-forn').value = '';
+            document.getElementById('in-comp-qtd').value = '';
+            document.getElementById('in-comp-val').value = '';
+            document.getElementById('in-comp-custo').value = '';
+            document.getElementById('sugestao-venda').innerText = '0.00 KZ';
+
+            closeModals(); render();
+            showToast("Lote registrado com sucesso e formulário limpo.");
+        }
+
+        // --- REGRAS DE VALIDADE ---
+        function analisarValidadeProduto(dataValidadeStr) {
+            const hoje = new Date();
+            const dataVal = new Date(dataValidadeStr);
+            const diffDias = Math.ceil((dataVal - hoje) / (1000 * 60 * 60 * 24));
+
+            if(diffDias <= 0) return { estado: "FORA DE PRAZO", cor: "badge-danger", blockVenda: true };
+            if(diffDias <= 30) return { estado: "Expira em menos de 1 Mês", cor: "badge-warning", blockVenda: false };
+            return { estado: "Lote Seguro", cor: "badge-success", blockVenda: false };
+        }
+
+        // --- QUADRO DE FUNCIONÁRIOS (COM TELEFONE EXIGIDO) ---
+        function handleFarmaceutico() {
+            const nome = document.getElementById('in-farm-nome').value.trim();
+            const tel = document.getElementById('in-farm-tel').value.trim();
+            const cargo = document.getElementById('in-farm-cargo').value;
+
+            if(!nome || !tel) return showToast("Preencha o nome e o telefone do operador.", "error");
+
+            if(editingId) {
+                const f = db.farmaceuticos.find(x => x.id === editingId);
+                if(f) { f.nome = nome; f.telefone = tel; f.cargo = cargo; }
+                showToast("Operador atualizado com sucesso.");
+            } else {
+                const pre = cargo === 'Administrador' ? 'ADM-' : 'FAR-';
+                const cod = pre + Math.floor(1000 + Math.random() * 8999);
+                db.farmaceuticos.push({ id: Date.now(), nome, cargo, telefone: tel, codigo: cod });
+                showToast(`Operador adicionado! Código ID: ${cod}`, "info");
+            }
+            saveDB(); closeModals(); render();
+        }
+
+        function iniciarEdicaoFarmaceutico(id) {
+            const f = db.farmaceuticos.find(x => x.id === id);
+            if(!f) return;
+            editingId = id;
+            document.getElementById('farm-modal-title').innerText = "Modificar Operador";
+            document.getElementById('in-farm-nome').value = f.nome;
+            document.getElementById('in-farm-tel').value = f.telefone || '';
+            document.getElementById('in-farm-cargo').value = f.cargo;
+            document.getElementById('mod-farmaceutico').style.display = 'flex';
+        }
+
+        function abrirModalConfirmacaoEliminar(tabela, id) {
+            document.getElementById('mod-confirm').style.display = 'flex';
+            document.getElementById('btn-delete-final').onclick = function() {
+                if(tabela === 'medicamentos') db.medicamentos = db.medicamentos.filter(x => x.id !== id);
+                if(tabela === 'farmaceuticos') db.farmaceuticos = db.farmaceuticos.filter(x => x.id !== id);
+                saveDB(); closeModals(); render();
+                showToast("Registro eliminado permanentemente.");
+            };
+        }
+
+        // --- MÓDULO DO PACIENTE WEB: BUSCA MULTI-FARMÁCIA COMPARATIVA DE PREÇOS ---
+        function executarBuscaMedicamentoPaciente() {
+            const termo = document.getElementById('paciente-busca-txt').value.trim().toUpperCase();
+            const zonaResultado = document.getElementById('paciente-resultado-zona');
+
+            if(!termo) return showToast("Digite o nome do medicamento para buscar.", "error");
+
+            let listaResultados = [];
+
+            // Varre o banco de dados de TODAS as farmácias físicas cadastradas na VFM
+            globalFarms.forEach(f => {
+                let sDb = JSON.parse(localStorage.getItem(`kimono_v3_data_${f.id}`));
+                if(sDb && sDb.medicamentos) {
+                    // Consolida estoque real por nome do fármaco e checa validade
+                    let lotesValidos = sDb.medicamentos.filter(m => m.nome.toUpperCase().includes(termo) && m.qtd > 0 && !analisarValidadeProduto(m.validade).blockVenda);
+                    
+                    if(lotesValidos.length > 0) {
+                        let totalEstoque = lotesValidos.reduce((acc, x) => acc + x.qtd, 0);
+                        let precoMaisBarato = Math.min(...lotesValidos.map(x => x.preco));
+
+                        listaResultados.push({
+                            farmaciaId: f.id,
+                            farmaciaNome: sDb.config.nome,
+                            contacto: sDb.config.tel,
+                            estoqueDisponivel: totalEstoque,
+                            preco: precoMaisBarato,
+                            farmacoNome: lotesValidos[0].nome
+                        });
+                    }
+                }
+            });
+
+            if(listaResultados.length === 0) {
+                zonaResultado.innerHTML = `<p style='color:var(--danger); font-size:0.85rem; text-align:center; padding:20px;'>Nenhuma farmácia cadastrada possui o fármaco "${termo}" em estoque no momento.</p>`;
+                return;
+            }
+
+            // Ordena do PREÇO MAIS BARATO para o mais caro conforme exigência técnica
+            listaResultados.sort((a, b) => a.preco - b.preco);
+
+            let html = `<p style='font-size:0.8rem; font-weight:700; color:var(--primary); margin-bottom:10px;'>Resultados encontrados (Ordenados pelo menor preço):</p>`;
+            
+            listaResultados.forEach((res, index) => {
+                const eMaisBarato = index === 0;
+                html += `
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; background:${eMaisBarato ? '#f0fdfa' : '#f8fafc'}; border:1px solid ${eMaisBarato ? 'var(--primary)' : '#e2e8f0'}; border-radius:10px; margin-bottom:8px;">
+                        <div>
+                            <p style="font-weight:700; font-size:0.9rem; color:var(--text-main);">${res.farmaciaNome} ${eMaisBarato ? '<span class="badge badge-success">MAIS BARATO</span>' : ''}</p>
+                            <small class="text-muted">Fármaco: <b>${res.farmacoNome}</b> | Estoque Local: ${res.estoqueDisponivel} Unidades</small><br>
+                            <small class="text-muted">Contacto: ${res.contacto}</small>
+                        </div>
+                        <div style="text-align:right;">
+                            <p style="font-weight:800; font-size:1.1rem; color:var(--accent);">${res.preco.toLocaleString()} KZ</p>
+                            <button class="btn-confirm" style="padding:5px 12px; font-size:0.75rem; margin-top:5px;" onclick="abrirFluxoEncomendaPaciente('${res.farmaciaId}', '${res.farmacoNome}', ${res.preco})">Encomendar</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            zonaResultado.innerHTML = html;
+        }
+
+        function abrirFluxoEncomendaPaciente(farmId, farmaco, preco) {
+            alvoEncomendaPaciente = { farmId, farmaco, preco };
+            document.getElementById('lbl-info-encomenda-resumo').innerHTML = `Você está solicitando a reserva de 1 unidade de <b>${farmaco}</b>. O pagamento será efetuado diretamente no balcão da farmácia escolhida pelo valor de <b>${preco.toLocaleString()} KZ</b>.`;
+            openMod('mod-encomenda-paciente-final');
+        }
+
+        function confirmarEncomendaPacienteNoFluxo() {
+            const nome = document.getElementById('paciente-nome-encomenda').value.trim();
+            const tel = document.getElementById('paciente-tel-encomenda').value.trim();
+
+            if(!nome || !tel) return showToast("Preencha o seu nome e contacto para reserva.", "error");
+
+            let targetDb = JSON.parse(localStorage.getItem(`kimono_v3_data_${alvoEncomendaPaciente.farmId}`));
+            if(targetDb) {
+                // Adiciona uma notificação direta no painel e histórico de caixa da farmácia alvo
+                targetDb.vendasRealizadas.unshift({
+                    id: "ENC-" + Math.floor(1000 + Math.random() * 9000),
+                    data: new Date().toLocaleString() + " (Via Web Paciente)",
+                    cliente: `Encomenda: ${nome} (Tel: ${tel})`,
+                    operador: "Portal do Paciente",
+                    itens: [{ nome: alvoEncomendaPaciente.farmaco, preco: alvoEncomendaPaciente.preco, itemQtd: 1 }],
+                    total: alvoEncomendaPaciente.preco
+                });
+                localStorage.setItem(`kimono_v3_data_${alvoEncomendaPaciente.farmId}`, JSON.stringify(targetDb));
+                
+                closeModals();
+                alert(`Encomenda Efetuada com Sucesso! O medicamento foi reservado. Dirija-se à farmácia informando o seu contacto: ${tel}`);
+            }
+        }
+
+        // --- PDV CAIXA ---
+        function adicionarAoCarrinho(id) {
+            const med = db.medicamentos.find(x => x.id === id);
+            if(!med) return;
+            if(analisarValidadeProduto(med.validade).blockVenda) return showToast("Este produto está vencido, venda bloqueada.", "error");
+            if(med.qtd <= 0) return showToast("Falta de estoque físico.", "error");
+
+            const noCart = carrinho.find(x => x.id === id);
+            if(noCart) {
+                if(noCart.itemQtd >= med.qtd) return showToast("Estoque máximo atingido no cesto.", "error");
+                noCart.itemQtd++;
+            } else {
+                carrinho.push({ id: med.id, nome: med.nome, preco: med.preco, custo: med.custo, itemQtd: 1 });
+            }
+            renderCarrinho();
+        }
+        function removerDoCarrinho(idx) { carrinho.splice(idx, 1); renderCarrinho(); }
+        function renderCarrinho() {
+            let total = 0;
+            document.getElementById('cart-items-container').innerHTML = carrinho.map((item, idx) => {
+                total += (item.preco * item.itemQtd);
+                return `<div style="display:flex; justify-content:space-between; background:#f8fafc; padding:8px; border-radius:8px; margin-bottom:5px; font-size:0.8rem;">
+                    <div><b>${item.nome}</b><br><small>${item.itemQtd}x</small></div>
+                    <button style="border:none; color:var(--danger); background:none; cursor:pointer; font-weight:700;" onclick="removerDoCarrinho(${idx})">×</button>
+                </div>`;
+            }).join('');
+            document.getElementById('cart-total').innerText = total.toLocaleString() + " KZ";
+        }
+
+        function finalizarVenda() {
+            if(carrinho.length === 0) return showToast("O cesto está vazio.", "error");
+            carrinho.forEach(item => {
+                const med = db.medicamentos.find(x => x.id === item.id);
+                if(med) med.qtd -= item.itemQtd;
+            });
+
+            const fat = {
+                id: "FAT-" + Math.floor(10000 + Math.random() * 90000),
+                data: new Date().toLocaleString(),
+                cliente: document.getElementById('cart-cliente').value || "Cliente Ocasional",
+                operador: currentUser.nome,
+                itens: [...carrinho],
+                total: carrinho.reduce((acc, x) => acc + (x.preco * x.itemQtd), 0)
+            };
+
+            db.vendasRealizadas.unshift(fat);
+            saveDB();
+            carrinho = [];
+            document.getElementById('cart-cliente').value = '';
+            renderCarrinho(); render();
+            showToast("Saída realizada com sucesso!");
+        }
+
+        // --- CHAT ISOLADO PRIVADO ---
+        function enviarMensagemChat(isMedia = false, imageSrc = null) {
+            const inTxt = document.getElementById('in-chat-txt');
+            let content = isMedia ? `<img src="${imageSrc}" style="max-width:100%; border-radius:8px; margin-top:5px;">` : inTxt.value.trim();
+            if(!content) return;
+
+            if(!db.chatMensagens) db.chatMensagens = [];
+            db.chatMensagens.push({
+                canalIsoladoCode: chatTargetUserCode,
+                senderName: currentUser.nome,
+                senderCode: currentUser.id,
+                texto: content,
+                hora: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            });
+            saveDB();
+            if(!isMedia) inTxt.value = '';
+            renderChat();
+        }
+
+        function processarUploadImagemChat(event) {
+            const file = event.target.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = function(e) { enviarMensagemChat(true, e.target.result); };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function renderChat() {
+            const container = document.getElementById('chat-flow-container');
+            if(!container) return;
+            const filtradas = (db.chatMensagens || []).filter(m => m.canalIsoladoCode === chatTargetUserCode);
+            container.innerHTML = filtradas.map(m => `
+                <div class="msg ${m.senderCode === currentUser.id ? 'sent' : 'received'}">
+                    <small style="display:block; font-size:0.65rem; font-weight:700;">${m.senderName}</small>
+                    <div>${m.texto}</div>
+                    <small style="display:block; text-align:right; font-size:0.55rem; opacity:0.7;">${m.hora}</small>
+                </div>
+            `).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function reemitirFatura(idV) {
+            const v = db.vendasRealizadas.find(x => x.id === idV);
+            if(v) {
+                document.getElementById('f-nif-doc').innerText = db.config.nif;
+                document.getElementById('f-tel').innerText = db.config.tel;
+                document.getElementById('f-empresa').innerText = db.config.nome;
+                document.getElementById('f-data').innerText = v.data;
+                document.getElementById('f-cliente').innerText = v.cliente;
+                document.getElementById('f-operador').innerText = v.operador;
+                document.getElementById('f-total').innerText = v.total.toLocaleString() + " KZ";
+                document.getElementById('f-itens').innerHTML = v.itens.map(i => `<p>${i.nome} x${i.itemQtd} -> ${(i.preco * i.itemQtd).toLocaleString()} KZ</p>`).join('');
+                window.print();
+            }
+        }
+
+        // --- RENDER DE TELAS INTERNAS DA FARMÁCIA ---
+        function render() {
+            if(!db) return;
+
+            // Canais de Chat
+            if(currentUser.tipo === 'farm') {
+                document.getElementById('chat-channels-container').innerHTML = `<div class="channel-tab active"><i class="fas fa-user-shield"></i> Administrador Geral</div>`;
+            } else {
+                document.getElementById('chat-channels-container').innerHTML = db.farmaceuticos.filter(x => x.cargo !== 'Administrador').map(f => `
+                    <div class="channel-tab ${chatTargetUserCode === f.codigo ? 'active' : ''}" onclick="chatTargetUserCode='${f.codigo}'; render();"><i class="fas fa-user"></i> ${f.nome}</div>
+                `).join('');
+            }
+
+            let fat = 0, lucro = 0;
+            let bons = 0, ruins = 0;
+
+            db.vendasRealizadas.forEach(v => {
+                v.itens.forEach(i => {
+                    fat += (i.preco * i.itemQtd);
+                    lucro += ((i.preco - (i.custo || 0)) * i.itemQtd);
+                });
+            });
+
+            db.medicamentos.forEach(m => {
+                if(analisarValidadeProduto(m.validade).blockVenda) ruins++; else bons++;
+            });
+
+            document.getElementById('k-faturamento').innerText = fat.toLocaleString() + " KZ";
+            document.getElementById('k-lucro').innerText = lucro.toLocaleString() + " KZ";
+            document.getElementById('k-critico').innerText = db.medicamentos.filter(x => x.qtd <= 5).length;
+            document.getElementById('k-expirados').innerText = ruins;
+
+            // Rupturas
+            document.querySelector('#tbl-visibilidade tbody').innerHTML = db.medicamentos.map(m => {
+                const v = analisarValidadeProduto(m.validade);
+                return `<tr><td><b>${m.nome}</b></td><td>${m.fornecedor}</td><td><span class="badge ${m.qtd <= 5 ? 'badge-danger':'badge-success'}">${m.qtd} U</span></td><td><span class="badge ${v.cor}">${v.estado}</span></td><td>${m.qtd<=5?'Repor Estoque':'Seguro'}</td></tr>`;
+            }).join('');
+
+            // Fornecedores Logs
+            document.querySelector('#tbl-compras-logs tbody').innerHTML = db.compras.map(c => `
+                <tr><td><b>${c.nome}</b></td><td>${c.fornecedor}</td><td>${c.qtd} U</td><td>${c.custo.toLocaleString()} KZ</td><td>${c.preco.toLocaleString()} KZ</td><td><small>${c.validade}</small></td></tr>
+            `).join('');
+
+            // ESTOQUE EXPLICAÇÃO TOTAL CONSOLIDADA
+            document.querySelector('#tbl-medicamentos tbody').innerHTML = db.medicamentos.map(m => `
+                <tr>
+                    <td><b>${m.nome}</b></td>
+                    <td><span class="badge badge-info">${m.categoria}</span></td>
+                    <td><b style="color:${m.qtd <= 5 ? 'var(--danger)':'var(--primary)'}">${m.qtd} Unidades em Prateleira</b></td>
+                    <td><b>${m.preco.toLocaleString()} KZ</b></td>
+                    <td><button class="btn-action btn-delete" onclick="abrirModalConfirmacaoEliminar('medicamentos', ${m.id})"><i class="fas fa-trash"></i></button></td>
+                </tr>
+            `).join('');
+
+            // Funcionários
+            document.querySelector('#tbl-farmaceuticos tbody').innerHTML = db.farmaceuticos.map(f => `
+                <tr><td><b>${f.nome}</b></td><td>${f.cargo}</td><td>${f.telefone || '---'}</td><td><code>${f.codigo}</code></td><td>
+                    <button class="btn-action btn-edit" onclick="iniciarEdicaoFarmaceutico(${f.id})"><i class="fas fa-edit"></i></button>
+                    <button class="btn-action btn-delete" onclick="abrirModalConfirmacaoEliminar('farmaceuticos', ${f.id})"><i class="fas fa-trash"></i></button>
+                </td></tr>
+            `).join('');
+
+            // PDV
+            document.querySelector('#tbl-vendas-pdv tbody').innerHTML = db.medicamentos.map(m => {
+                const val = analisarValidadeProduto(m.validade);
+                return `<tr><td><b>${m.nome}</b></td><td><b>${m.preco.toLocaleString()} KZ</b></td><td>${m.qtd} U</td><td><span class="badge ${val.cor}">${val.estado}</span></td><td><button class="btn-confirm" style="padding:4px 8px; font-size:0.75rem;" ${m.qtd<=0||val.blockVenda?'disabled':''} onclick="adicionarAoCarrinho(${m.id})">+ Cesto</button></td></tr>`;
+            }).join('');
+
+            // Logs Caixa
+            document.querySelector('#tbl-logs tbody').innerHTML = db.vendasRealizadas.map(v => `
+                <tr><td><small>${v.data}</small></td><td>Registo de Saída <b>${v.id}</b> -> <b>${v.total.toLocaleString()} KZ</b></td><td>${v.operador}</td><td><button class="btn-confirm" style="padding:3px 7px; font-size:0.7rem;" onclick="reemitirFatura('${v.id}')">Fatura</button></td></tr>
+            `).join('');
+
+            // --- CORREÇÃO DO GRÁFICO DE ROSCA SANITÁRIA (DOUGHNUT) ---
+            if(currentUser && currentUser.tipo === 'admin' && db.config.pacote !== 'mini') {
+                if(myCharts.line) myCharts.line.destroy();
+                myCharts.line = new Chart(document.getElementById('chartLine'), {
+                    type: 'bar',
+                    data: { labels: ['Fluxo Financeiro'], datasets: [{label:'Faturamento', data:[fat], backgroundColor:'#0099b8'}, {label:'Lucros', data:[lucro], backgroundColor:'#22c55e'}] },
+                    options: { responsive:true, maintainAspectRatio:false }
+                });
+
+                if(myCharts.dou) myCharts.dou.destroy();
+                myCharts.dou = new Chart(document.getElementById('chartDoughnut'), {
+                    type: 'doughnut',
+                    data: { labels: ['Lotes Seguros', 'Expirados / Risco'], datasets: [{ data: [bons || 1, ruins], backgroundColor: ['#22c55e', '#ef4444'] }] },
+                    options: { responsive:true, maintainAspectRatio:false }
+                });
+            }
+
+            // Carrega textos de identidade
+            document.getElementById('disp-nome').innerText = db.config.nome;
+            document.getElementById('disp-nif').innerText = db.config.nif || "---";
+            document.getElementById('disp-email').innerText = db.config.email;
+            document.getElementById('disp-tel').innerText = db.config.tel;
+            document.getElementById('side-school-name').innerText = db.config.nome;
+            if(db.config.logo) { document.getElementById('side-logo-img').src = db.config.logo; document.getElementById('side-logo-img').style.display='block'; document.getElementById('default-logo-icon').style.display='none'; }
+            renderChat();
+        }
+
+        // --- PAINEL EXCLUSIVO SUPER ADMIN VFM ---
+        function renderPainelVFMCompleto() {
+            let totalPlataformaLucro = 0;
+            let ativas = 0, bloqueadas = 0, cadastrosMesAtual = 0;
+            let htmlContratos = "", htmlCredenciaisMaster = "", htmlPlanosList = "";
+
+            let arrecadacaoPorPacote = { mini: 0, mais: 0, plus: 0 };
+
+            globalFarms.forEach(f => {
+                let sDb = JSON.parse(localStorage.getItem(`kimono_v3_data_${f.id}`));
+                if(!sDb) return;
+
+                const exp = new Date(sDb.config.validadeLicenca);
+                const diasRestantes = Math.ceil((exp - new Date()) / (1000 * 60 * 60 * 24));
+                const estaBloqueada = diasRestantes <= 0 || sDb.config.bloqueada === true;
+
+                if(estaBloqueada) bloqueadas++; else ativas++;
+                if(f.mesCadastro === new Date().getMonth()) cadastrosMesAtual++;
+
+                // Simulação matemática de receita SaaS de aluguel coletado por IBAN
+                let taxaPlano = sDb.config.pacote === 'mini' ? 45000 : (sDb.config.pacote === 'mais' ? 75000 : 120000);
+                totalPlataformaLucro += taxaPlano;
+                arrecadacaoPorPacote[sDb.config.pacote] += taxaPlano;
+
+                htmlContratos += `<tr>
+                    <td><b>${sDb.config.nome}</b><br><small>NIF: ${sDb.config.nif}</small></td>
+                    <td><span class="badge badge-info">${sDb.config.pacote.toUpperCase()}</span></td>
+                    <td>${estaBloqueada ? '<b style="color:var(--danger)">CONTRATO VENCIDO</b>' : diasRestantes + ' Dias vigentes'}</td>
+                    <td><span class="badge ${estaBloqueada?'badge-danger':'badge-success'}">${estaBloqueada?'Bloqueado':'Ativo'}</span></td>
+                    <td><button class="btn-confirm" style="padding:4px 8px; font-size:0.7rem; background:${estaBloqueada?'var(--success)':'var(--danger)'}" onclick="forçarStatusContratoVFM('${f.id}', ${!estaBloqueada})">${estaBloqueada?'Ativar Instância':'Suspender Contrato'}</button></td>
+                </tr>`;
+
+                // CRUNCH GERAL DE CREDENCIAIS
+                sDb.farmaceuticos.forEach(u => {
+                    htmlCredenciaisMaster += `<tr>
+                        <td><b>${u.nome}</b></td>
+                        <td><span class="badge ${u.cargo==='Administrador'?'badge-success':'badge-info'}">${u.cargo}</span></td>
+                        <td><code>${u.codigo}</code></td>
+                        <td><small>${sDb.config.nome}</small></td>
+                        <td>
+                            <button class="btn-action btn-edit" onclick="abrirEdicaoUsuarioViaVFM('${f.id}', ${u.id})"><i class="fas fa-edit"></i></button>
+                            <button class="btn-action btn-delete" onclick="eliminarUsuarioViaVFM('${f.id}', ${u.id})"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+                });
+            });
+
+            document.getElementById('vfm-kpi-lucro').innerText = totalPlataformaLucro.toLocaleString() + " KZ";
+            document.getElementById('vfm-kpi-ativas').innerText = ativas;
+            document.getElementById('vfm-kpi-bloqueadas').innerText = bloqueadas;
+            document.getElementById('vfm-kpi-mes').innerText = cadastrosMesAtual;
+
+            document.querySelector('#tbl-vfm-farmacias tbody').innerHTML = htmlContratos;
+            document.querySelector('#tbl-vfm-usuarios-geral tbody').innerHTML = htmlCredenciaisMaster;
+
+            // ABA 4 DE PLANOS
+            document.getElementById('vfm-lista-arrecadacao-planos').innerHTML = `
+                <li>Faturamento Plano MINI: <b>${arrecadacaoPorPacote.mini.toLocaleString()} KZ</b></li>
+                <li>Faturamento Plano MAIS: <b>${arrecadacaoPorPacote.mais.toLocaleString()} KZ</b></li>
+                <li>Faturamento Plano PLUS (Completo): <b>${arrecadacaoPorPacote.plus.toLocaleString()} KZ</b></li>
+                <li>Volume Total Estornado/ Gateway: <b>0 KZ</b></li>
+            `;
+
+            // Renderiza Gráfico master VFM de alta performance
+            if(myCharts.vfmLine) myCharts.vfmLine.destroy();
+            myCharts.vfmLine = new Chart(document.getElementById('vfmLineChart'), {
+                type: 'line',
+                data: { labels: ['Arrecadação Mensal Plataforma VFM'], datasets: [{ label: 'Faturamento em Kwanzas', data: [totalPlataformaLucro], borderColor: '#6366f1', fill:true, tension:0.3 }] },
+                options: { responsive:true, maintainAspectRatio:false }
+            });
+        }
+
+        function forçarStatusContratoVFM(idF, suspender) {
+            let sDb = JSON.parse(localStorage.getItem(`kimono_v3_data_${idF}`));
+            if(sDb) {
+                sDb.config.bloqueada = suspender;
+                if(!suspender) {
+                    let d = new Date(); d.setMonth(d.getMonth() + 3);
+                    sDb.config.validadeLicenca = d.toISOString();
+                }
+                localStorage.setItem(`kimono_v3_data_${idF}`, JSON.stringify(sDb));
+                renderPainelVFMCompleto();
+                showToast("Status contratual atualizado pela VFM.");
+            }
+        }
+
+        function abrirEdicaoUsuarioViaVFM(farmId, userId) {
+            vfmEditingTarget = { farmId, userId };
+            let sDb = JSON.parse(localStorage.getItem(`kimono_v3_data_${farmId}`));
+            let u = sDb.farmaceuticos.find(x => x.id === userId);
+            if(u) {
+                document.getElementById('vfm-edit-nome').value = u.nome;
+                document.getElementById('vfm-edit-cargo').value = u.cargo;
+                openMod('mod-vfm-editar-usuario');
+            }
+        }
+
+        function salvarEdicaoUsuarioViaVFM() {
+            let sDb = JSON.parse(localStorage.getItem(`kimono_v3_data_${vfmEditingTarget.farmId}`));
+            let u = sDb.farmaceuticos.find(x => x.id === vfmEditingTarget.userId);
+            if(u) {
+                u.nome = document.getElementById('vfm-edit-nome').value.trim();
+                u.cargo = document.getElementById('vfm-edit-cargo').value;
+                localStorage.setItem(`kimono_v3_data_${vfmEditingTarget.farmId}`, JSON.stringify(sDb));
+                closeModals(); renderPainelVFMCompleto();
+                showToast("Credencial modificada via Root Master VFM.");
+            }
+        }
+
+        function eliminarUsuarioViaVFM(farmId, userId) {
+            document.getElementById('mod-confirm').style.display = 'flex';
+            document.getElementById('btn-delete-final').onclick = function() {
+                let sDb = JSON.parse(localStorage.getItem(`kimono_v3_data_${farmId}`));
+                sDb.farmaceuticos = sDb.farmaceuticos.filter(x => x.id !== userId);
+                localStorage.setItem(`kimono_v3_data_${farmId}`, JSON.stringify(sDb));
+                closeModals(); renderPainelVFMCompleto();
+                showToast("Operador desvinculado do ecossistema.");
+            };
+        }
+
+        function processarRenovacaoPublica() {
+            const comp = document.getElementById('renova-comprovativo-txt').value.trim();
+            if(!comp) return showToast("Por favor, informe o número do comprovativo bancário.", "error");
+            if(db) {
+                let d = new Date(); d.setMonth(d.getMonth() + 3);
+                db.config.validadeLicenca = d.toISOString();
+                db.config.bloqueada = false;
+                saveDB(); closeModals();
+                alert("Pagamento validado com sucesso! A sua instância foi liberada.");
+                location.reload();
+            }
+        }
+
+        function toggleMobileSidebar() {
+            const sb = document.getElementById('sidebar');
+            const ov = document.getElementById('sidebar-overlay');
+            sb.classList.toggle('mobile-open');
+            ov.classList.toggle('active');
+        }
+        function closeMobileSidebar() {
+            document.getElementById('sidebar').classList.remove('mobile-open');
+            document.getElementById('sidebar-overlay').classList.remove('active');
+        }
+
+        function openConfigModal() {
+            document.getElementById('conf-nome').value = db.config.nome;
+            document.getElementById('conf-email').value = db.config.email;
+            document.getElementById('conf-tel').value = db.config.tel;
+            openMod('mod-config');
+        }
+        function saveConfig() {
+            db.config.nome = document.getElementById('conf-nome').value.trim().toUpperCase() || db.config.nome;
+            db.config.email = document.getElementById('conf-email').value.trim();
+            db.config.tel = document.getElementById('conf-tel').value.trim();
+            saveDB(); closeModals(); render();
+            showToast("Identidade visual e dados atualizados.");
+        }
+        function loadLogo(event) {
+            const reader = new FileReader();
+            reader.onload = function() { db.config.logo = reader.result; saveDB(); render(); }
+            if(event.target.files[0]) reader.readAsDataURL(event.target.files[0]);
+        }
+    </script>
+</body>
+</html>
